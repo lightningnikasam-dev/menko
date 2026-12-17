@@ -476,6 +476,38 @@
         aspect-ratio: auto;
       }
 
+      /* 一枚作成のプレビュー③だけ縦表示：回転せず、縦長ラベルを
+         正しい向きで読めるように中央に置く。印刷（#print-area）と
+         PDF生成は従来どおり .single-rotated でA4横いっぱいに横向き。 */
+      .page.single-vertical {
+        display: block;
+        aspect-ratio: 148 / 210;
+      }
+      .page.single-vertical .label {
+        width: 100%;
+        height: 100%;
+      }
+      .preview-panel .page.single-vertical {
+        width: 55%;
+        max-width: 260px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      /* 「大きく表示」では縦表示のまま少し大きくする */
+      .preview-panel.zoom .page.single-vertical {
+        aspect-ratio: 148 / 210;
+        width: 92%;
+        max-width: 440px;
+        gap: 0;
+      }
+      .preview-panel.zoom .page.single-vertical .label {
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        margin: 0;
+        aspect-ratio: auto;
+      }
+
       /* 印刷専用エリア：作成済みラベルだけを保持し、画面には出さない。
          作成前プレビューや「大きく表示」の状態に影響されず、
          印刷では常に作成済みラベルが出る（一枚作成は横向きで用紙いっぱい、
@@ -584,7 +616,7 @@
           <summary>作成のしかた・番号について（タップで開く）</summary>
           <p class="actions-note">作成すると番号が連番で進み（優先は2605〜、非優先は2610〜の別系列）、作ったラベルは③プレビューに表示されます。印刷とPDF保存は画面下の固定ボタンからできます（どちらも番号は進みません）。次の番号はこのブラウザに自動保存され、同じブラウザで開き直すと続きから再開できます。</p>
           <ul>
-            <li>一枚作成：ラベルを横向き（90度回転）にして、A4横の用紙いっぱいに1枚出します。切り取り線はありません。</li>
+            <li>一枚作成：③プレビューは縦表示です。印刷・PDFではラベルを横向き（90度回転）にして、A4横の用紙いっぱいに1枚出します。切り取り線はありません。</li>
             <li>2枚作成：上の左右の区分（同じ区分2枚も可）をA4横1枚に並べます。</li>
             <li>枚数指定：選んだ区分を指定枚数（1〜50枚）作ります。</li>
             <li>一括作成（いつもの6枚）：優先地域・優先、関東地域、新東京10〜13、新東京14・15、東京北部16〜18、航空搭載地域（優先地域以外は非優先）。</li>
@@ -993,20 +1025,28 @@
           return el;
         }
 
-        /* 作成後・作成前とも、A4横ページとして表示する。
-           一枚作成（layout="single"）はラベルを90度回転して用紙いっぱいに1枚。
+        /* 一枚作成（layout="single"）は、プレビュー③では回転せず縦表示
+           （縦長ラベルが正しい向きで読める）。印刷エリアでは従来どおり
+           ラベルを90度回転してA4横の用紙いっぱいに1枚（PDF生成も同様）。
            それ以外は左右2枚ずつ並べ、奇数枚の最後は右が空白で中央に切り取り線。 */
-        function appendSheets(container, items, layout) {
+        function appendSheets(container, items, layout, forPreview) {
           container.innerHTML = "";
           if (layout === "single" && items.length === 1) {
             var item = items[0];
             var wrap1 = document.createElement("div");
             wrap1.className = "sheet-wrap";
             var page1 = document.createElement("div");
-            page1.className = "page single-rotated";
-            page1.setAttribute("aria-label",
-              "A4横1ページ目。" + (item.display || item.kubun) +
-              "のラベルを横向きにして用紙いっぱいに表示しています");
+            if (forPreview) {
+              page1.className = "page single-vertical";
+              page1.setAttribute("aria-label",
+                (item.display || item.kubun) +
+                "のラベルを縦向きに表示しています。印刷とPDFでは横向きでA4横いっぱいに出ます");
+            } else {
+              page1.className = "page single-rotated";
+              page1.setAttribute("aria-label",
+                "A4横1ページ目。" + (item.display || item.kubun) +
+                "のラベルを横向きにして用紙いっぱいに表示しています");
+            }
             page1.appendChild(makeLabel(item));
             wrap1.appendChild(page1);
             container.appendChild(wrap1);
@@ -1044,11 +1084,12 @@
         }
 
         function renderLabels(items, isPreview, layout) {
-          appendSheets(preview, items, layout);
+          /* プレビュー③は一枚作成だけ縦表示。印刷エリアは横向きのまま。 */
+          appendSheets(preview, items, layout, true);
           hasLabels = !isPreview && items.length > 0;
           /* 印刷対象は作成済みラベルだけ。作成前プレビューでは印刷エリアを
              更新しないので、未作成の番号が印刷されることはない。 */
-          if (!isPreview) appendSheets(printArea, items, layout);
+          if (!isPreview) appendSheets(printArea, items, layout, false);
         }
 
         /* 作成したら拡大表示を解除して、通常のプレビューに戻す */
@@ -1174,7 +1215,7 @@
           payloadText.textContent = qrPayload(s.prio, raw);
           payloadBox.hidden = false;
           statusEl.textContent = s.display + "・" + s.prio + "／" + raw +
-            "（作成前・一枚作成は横向きでA4横いっぱい）";
+            "（作成前・プレビューは縦表示、印刷／PDFは横向きでA4横いっぱい）";
         }
 
         /* 開始番号（優先・非優先の両系列）の入力を確定する。
