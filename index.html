@@ -127,38 +127,11 @@
       .preview-panel.zoom .label {
         aspect-ratio: 148 / 210; width: 100%; max-width: 440px; margin: 0 auto;
       }
-      #pdf-imgs { margin-top: 12px; }
-      #pdf-imgs img {
-        display: block; width: 100%; height: auto;
-        border: 1px solid #ccc; box-shadow: 0 2px 10px rgba(0,0,0,.14);
-      }
-      #pdf-imgs img + img { margin-top: 12px; }
       @media (max-width: 560px) { .preview-panel { padding: 12px 10px; } }
 
-      /* ---- A4横PDF ---- */
-      .pdf-panel {
-        border: 3px solid #111; border-radius: 14px;
-        padding: 16px; margin-bottom: 22px; background: #fff;
-      }
-      .pdf-panel[hidden] { display: none; }
-      .pdf-panel .note {
-        font-size: 14.5px; color: #333; line-height: 1.7;
-        margin: 0; text-align: center;
-      }
-      .btn-pdf { background: #111; color: #fff; font-size: 23px; min-height: 70px; }
-      .pdf-result { margin-top: 12px; }
-      .pdf-result[hidden] { display: none; }
-      .pdf-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-      @media (max-width: 560px) { .pdf-actions { grid-template-columns: 1fr; gap: 0; } }
-      .pdf-actions .btn { margin-top: 12px; }
       a.btn {
         display: flex; align-items: center; justify-content: center;
         text-decoration: none; text-align: center;
-      }
-      .btn-share { background: #e8f0fe; }
-      .pdf-msg {
-        font-size: 15px; font-weight: 700; text-align: center;
-        line-height: 1.7; margin: 12px 0 0; min-height: 1.4em;
       }
       .btn small { display: block; font-size: 13px; font-weight: 600; margin-top: 3px; opacity: .85; line-height: 1.5; }
       .btn:disabled { opacity: .45; cursor: default; }
@@ -384,7 +357,6 @@
       .pair-grid select {
         min-height: 58px; font-size: 16px; padding: 8px 6px;
       }
-      .pdf-panel .note { text-align: left; }
       .settings-panel .field { margin-bottom: 0; }
 
 
@@ -403,7 +375,7 @@
       input#count::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
       @media (max-width: 560px) {
         main { padding: 8px 10px 32px; }
-        .panel, .preview-panel, .pdf-panel { padding: 10px 12px; margin-bottom: 10px; }
+        .panel, .preview-panel { padding: 10px 12px; margin-bottom: 10px; }
         .step-head { font-size: 17px; margin-bottom: 8px; }
         .step-num { width: 26px; height: 26px; font-size: 14px; }
         .kubun-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -476,9 +448,38 @@
       }
       a.btn.is-disabled { opacity: .45; pointer-events: none; }
 
+      /* 一枚作成：縦長ラベルを90度回転し、A4横の用紙いっぱいに使う。
+         ラベルの長辺（高さ）が用紙の横幅いっぱいになり、短辺（幅）は
+         用紙の高さにほぼ収まる。内部の表示は cqw で比例拡大される。
+         切り取り線・空白は付けない。 */
+      .page.single-rotated {
+        display: block;
+        container-type: inline-size;
+      }
+      .page.single-rotated .label {
+        position: absolute;
+        left: 50%; top: 50%;
+        width: 68.8cqw;
+        height: 100cqw;
+        transform: translate(-50%, -50%) rotate(90deg);
+      }
+      /* 「大きく表示」でも一枚作成は横向きのまま（すでに用紙いっぱい） */
+      .preview-panel.zoom .page.single-rotated {
+        aspect-ratio: 297 / 210;
+        gap: 0;
+      }
+      .preview-panel.zoom .page.single-rotated .label {
+        width: 68.8cqw;
+        height: 100cqw;
+        max-width: none;
+        margin: 0;
+        aspect-ratio: auto;
+      }
+
       /* 印刷専用エリア：作成済みラベルだけを保持し、画面には出さない。
          作成前プレビューや「大きく表示」の状態に影響されず、
-         印刷では常に作成済みラベルがA4横・2枚並びになる。 */
+         印刷では常に作成済みラベルが出る（一枚作成は横向きで用紙いっぱい、
+         それ以外はA4横・2枚並び）。 */
       #print-area { display: none; }
 
       @media print {
@@ -530,7 +531,7 @@
         </div>
         <button type="button" class="btn btn-primary" id="btn-one">
           一枚作成
-          <small id="btn-one-sub">優先地域・優先を1枚</small>
+          <small id="btn-one-sub">優先地域・優先を横向きでA4横いっぱいに1枚</small>
         </button>
         <div class="pair-box">
           <p class="pair-title">2枚作成の区分<small>同じ区分2枚も可・優先地域のみ優先</small></p>
@@ -583,6 +584,7 @@
           <summary>作成のしかた・番号について（タップで開く）</summary>
           <p class="actions-note">作成すると番号が連番で進み（優先は2605〜、非優先は2610〜の別系列）、作ったラベルは③プレビューに表示されます。印刷とPDF保存は画面下の固定ボタンからできます（どちらも番号は進みません）。次の番号はこのブラウザに自動保存され、同じブラウザで開き直すと続きから再開できます。</p>
           <ul>
+            <li>一枚作成：ラベルを横向き（90度回転）にして、A4横の用紙いっぱいに1枚出します。切り取り線はありません。</li>
             <li>2枚作成：上の左右の区分（同じ区分2枚も可）をA4横1枚に並べます。</li>
             <li>枚数指定：選んだ区分を指定枚数（1〜50枚）作ります。</li>
             <li>一括作成（いつもの6枚）：優先地域・優先、関東地域、新東京10〜13、新東京14・15、東京北部16〜18、航空搭載地域（優先地域以外は非優先）。</li>
@@ -599,22 +601,6 @@
         <div id="preview">
           <div class="empty-note">ここにラベルが表示されます。</div>
         </div>
-      </section>
-
-      <section class="pdf-panel" id="pdf-panel" aria-label="A4横PDF" hidden>
-        <p class="note" id="pdf-note">作成したラベルをA4横（297×210mm）のPDFにします。
-          PDFを作っても番号は進みません。同じPDFを何回保存しても大丈夫です。</p>
-        <button type="button" class="btn btn-pdf" id="btn-pdf" disabled>A4横PDFを作成</button>
-        <div class="pdf-result" id="pdf-result" hidden>
-          <div class="pdf-actions">
-            <button type="button" class="btn btn-share" id="btn-share">PDFを保存・共有</button>
-            <a class="btn" id="pdf-open" href="#" target="_blank" rel="noopener">PDFを開く／ダウンロード</a>
-          </div>
-          <p class="note">iPhoneでは「PDFを保存・共有」から「ファイルに保存」や印刷が選べます。
-            うまくいかないときは、下の画像を長押しして保存してください。</p>
-          <div id="pdf-imgs"></div>
-        </div>
-        <p class="pdf-msg" id="pdf-msg" role="status"></p>
       </section>
 
       <details class="banner">
@@ -734,13 +720,6 @@
         var payloadText = document.getElementById("payload-text");
         var modal = document.getElementById("modal");
         var modalText = document.getElementById("modal-text");
-        var pdfPanel = document.getElementById("pdf-panel");
-        var pdfBtn = document.getElementById("btn-pdf");
-        var pdfResult = document.getElementById("pdf-result");
-        var pdfMsg = document.getElementById("pdf-msg");
-        var pdfOpen = document.getElementById("pdf-open");
-        var shareBtn = document.getElementById("btn-share");
-        var pdfImgs = document.getElementById("pdf-imgs");
         var saveNote = document.getElementById("save-note");
         var stickyPdf = document.getElementById("sticky-pdf");
         var stickyInfo = document.getElementById("sticky-info");
@@ -761,6 +740,7 @@
         var history = [];               /* {when, number, kubun, prio} */
         var hasLabels = false;
         var lastItems = [];             /* 直近に作成したラベル（PDFの対象。番号は作成時に確定） */
+        var lastLayout = "pair";        /* single=一枚作成（横向きで用紙いっぱい） / pair=2枚並び */
         var pdfBlob = null;
         var pdfUrl = null;
         var pdfFileName = "";
@@ -1013,10 +993,25 @@
           return el;
         }
 
-        /* 作成後・作成前とも、ラベルを左右2枚ずつ並べて表示する。
-           1枚だけのときは左にラベル、右は空白、中央に切り取り線。 */
-        function appendSheets(container, items) {
+        /* 作成後・作成前とも、A4横ページとして表示する。
+           一枚作成（layout="single"）はラベルを90度回転して用紙いっぱいに1枚。
+           それ以外は左右2枚ずつ並べ、奇数枚の最後は右が空白で中央に切り取り線。 */
+        function appendSheets(container, items, layout) {
           container.innerHTML = "";
+          if (layout === "single" && items.length === 1) {
+            var item = items[0];
+            var wrap1 = document.createElement("div");
+            wrap1.className = "sheet-wrap";
+            var page1 = document.createElement("div");
+            page1.className = "page single-rotated";
+            page1.setAttribute("aria-label",
+              "A4横1ページ目。" + (item.display || item.kubun) +
+              "のラベルを横向きにして用紙いっぱいに表示しています");
+            page1.appendChild(makeLabel(item));
+            wrap1.appendChild(page1);
+            container.appendChild(wrap1);
+            return;
+          }
           var pages = Math.ceil(items.length / 2);
           for (var p = 0; p < pages; p++) {
             var left = items[p * 2];
@@ -1048,12 +1043,12 @@
           }
         }
 
-        function renderLabels(items, isPreview) {
-          appendSheets(preview, items);
+        function renderLabels(items, isPreview, layout) {
+          appendSheets(preview, items, layout);
           hasLabels = !isPreview && items.length > 0;
           /* 印刷対象は作成済みラベルだけ。作成前プレビューでは印刷エリアを
              更新しないので、未作成の番号が印刷されることはない。 */
-          if (!isPreview) appendSheets(printArea, items);
+          if (!isPreview) appendSheets(printArea, items, layout);
         }
 
         /* 作成したら拡大表示を解除して、通常のプレビューに戻す */
@@ -1100,7 +1095,7 @@
             "・番号" + NUM_PREFIX[s.prio] + "〜）";
           prioBadge.className = "prio-badge " + (s.prio === "優先" ? "yusen" : "hiyusen");
           kubunNote.textContent = s.kubun + "は" + s.prio + "固定です";
-          btnOneSub.textContent = s.display + "・" + s.prio + "を1枚";
+          btnOneSub.textContent = s.display + "・" + s.prio + "を横向きでA4横いっぱいに1枚";
         }
 
         function clampedCount() {
@@ -1118,8 +1113,6 @@
           document.getElementById("minus"), document.getElementById("plus")];
         kubunBtns.forEach(function (btn) { busyControls.push(btn); });
         function updatePdfControls() {
-          pdfBtn.disabled = pdfBusy || creationBusy || !hasLabels;
-          shareBtn.disabled = pdfBusy || creationBusy || !pdfBlob;
           stickyShare.disabled = pdfBusy || creationBusy || (!pdfBlob && !pdfFailed);
           var openReady = !!pdfBlob && !pdfBusy && !creationBusy;
           stickyOpen.classList.toggle("is-disabled", !openReady);
@@ -1162,7 +1155,7 @@
             return { kubun: sp.kubun, display: sp.display, prio: sp.prio,
                      number: fmtNum(counters[sp.prio]++) };
           });
-          renderLabels(items, true);
+          renderLabels(items, true, "pair");
           payloadText.textContent = items.map(function (it) {
             return qrPayload(it.prio, it.number);
           }).join("\n");
@@ -1177,10 +1170,11 @@
           var s = selected();
           var raw = startInputs[s.prio].value.replace(/[\s-]/g, "");
           if (!/^\d{11}$/.test(raw) || raw.indexOf(NUM_PREFIX[s.prio]) !== 0) return;
-          renderLabels([{ kubun: s.kubun, display: s.display, prio: s.prio, number: raw }], true);
+          renderLabels([{ kubun: s.kubun, display: s.display, prio: s.prio, number: raw }], true, "single");
           payloadText.textContent = qrPayload(s.prio, raw);
           payloadBox.hidden = false;
-          statusEl.textContent = s.display + "・" + s.prio + "／" + raw + "（作成前）";
+          statusEl.textContent = s.display + "・" + s.prio + "／" + raw +
+            "（作成前・一枚作成は横向きでA4横いっぱい）";
         }
 
         /* 開始番号（優先・非優先の両系列）の入力を確定する。
@@ -1250,11 +1244,11 @@
             });
             previewMode = false;
             lastItems = items;
+            lastLayout = (opts && opts.layout === "single" && items.length === 1) ?
+              "single" : "pair";
             invalidatePdf();
             showA4Preview();
-            renderLabels(items);
-            pdfPanel.hidden = false;
-            pdfBtn.disabled = false;
+            renderLabels(items, false, lastLayout);
             items.forEach(function (it) {
               history.push({
                 when: when, number: it.number,
@@ -1349,10 +1343,6 @@
           pdfBlob = null;
           pdfFailed = false;
           pdfFileName = "";
-          pdfResult.hidden = true;
-          pdfImgs.innerHTML = "";
-          pdfMsg.textContent = "";
-          pdfBtn.textContent = "A4横PDFを作成";
           stickyOpen.href = "#";
           stickyOpen.removeAttribute("download");
           if (lastItems.length) showSticky(stickySummary(), "PDF作成中…");
@@ -1508,6 +1498,22 @@
           ctx.restore();
         }
 
+        /* 一枚作成のA4横1ページ分：ラベルを90度回転し、用紙いっぱいに描く。
+           切り取り線なし。画面プレビュー・印刷と同じ向き（上が右）。 */
+        function drawPagePdfSingle(canvas, item) {
+          var ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          var margin = 50;                 /* 5mm */
+          var labelH = 2970 - margin * 2;  /* 長辺＝印刷範囲の横幅いっぱい */
+          var labelW = labelH * 0.688;     /* 短辺＝用紙の高さにほぼ収まる */
+          ctx.save();
+          ctx.translate(2970 / 2, 2100 / 2);
+          ctx.rotate(Math.PI / 2);
+          drawLabelPdf(ctx, item, -labelW / 2, -labelH / 2, labelW, labelH);
+          ctx.restore();
+        }
+
         function base64ToBytes(b64) {
           var bin = atob(b64);
           var bytes = new Uint8Array(bin.length);
@@ -1575,7 +1581,6 @@
         function failPdf() {
           pdfFailed = true;
           pdfBusy = false;
-          pdfMsg.textContent = "PDFを作れませんでした。もう一度お試しください。番号は進んでいません。";
           showSticky("PDFを作れませんでした（" + stickySummary() + "）", "PDFをもう一度作成");
           setCreationBusy(false);
         }
@@ -1594,7 +1599,8 @@
           setCreationBusy(true);
           showSticky(stickySummary(), "PDF作成中…");
           var items = lastItems.slice();
-          var pageCount = Math.ceil(items.length / 2);
+          var single = lastLayout === "single" && items.length === 1;
+          var pageCount = single ? 1 : Math.ceil(items.length / 2);
           var canvas = document.createElement("canvas");
           canvas.width = 2970;
           canvas.height = 2100;
@@ -1613,40 +1619,23 @@
               var first = items[0].number;
               pdfFileName = "menko_A4_" + first +
                 (items.length > 1 ? "_" + items.length + "mai" : "") + ".pdf";
-              pdfOpen.href = pdfUrl;
-              pdfOpen.setAttribute("download", pdfFileName);
               stickyOpen.href = pdfUrl;
               stickyOpen.setAttribute("download", pdfFileName);
-              pdfImgs.innerHTML = "";
-              pages.forEach(function (pg, idx) {
-                var img = document.createElement("img");
-                img.src = pg.dataUrl;
-                img.alt = "A4横ラベル画像 " + (idx + 1) + "ページ目（長押しで保存）";
-                pdfImgs.appendChild(img);
-              });
-              pdfResult.hidden = false;
-              pdfBtn.textContent = "A4横PDFを作り直す（番号は進みません）";
-              pdfMsg.textContent = "A4横PDFができました（" + pageCount + "ページ／" +
-                items.length + "枚／" + summarizeNumbers(items) +
-                "）。「PDFを保存・共有」または「PDFを開く／ダウンロード」から保存してください。";
               showSticky(stickySummary(), "PDFを保存・共有");
               pdfBusy = false;
               setCreationBusy(false);
-              /* 作成直後はA4用紙プレビューを見せ、保存は画面下の固定ボタンからできることを伝える。
-                 PDFボタンから作り直したときは保存ボタン側へ移動する。 */
+              /* 作成直後はA4用紙プレビューを見せ、保存は画面下の固定ボタンからできることを伝える。 */
               if (scrollToPreview) {
                 statusEl.textContent += " 印刷とPDF保存は画面下の固定ボタンからできます。";
                 previewPanel.scrollIntoView({ behavior: "smooth", block: "start" });
-              } else {
-                pdfResult.scrollIntoView({ behavior: "smooth", block: "center" });
               }
               return;
             }
-            pdfMsg.textContent = "PDFを作成中…（" + (p + 1) + "／" + pageCount + "ページ）";
             stickyInfo.textContent = stickySummary() + "・PDF作成中（" +
               (p + 1) + "／" + pageCount + "ページ）";
             try {
-              drawPagePdf(canvas, items[p * 2], items[p * 2 + 1] || null);
+              if (single) drawPagePdfSingle(canvas, items[0]);
+              else drawPagePdf(canvas, items[p * 2], items[p * 2 + 1] || null);
               var dataUrl = canvas.toDataURL("image/jpeg", 0.92);
               pages.push({
                 width: canvas.width, height: canvas.height, dataUrl: dataUrl,
@@ -1662,8 +1651,6 @@
           step();
         }
 
-        pdfBtn.addEventListener("click", function () { generatePdf(false); });
-
         function sharePdf() {
           if (pdfBusy || creationBusy) return;
           if (!pdfBlob) { generatePdf(false); return; }
@@ -1674,18 +1661,15 @@
           if (file && navigator.canShare && navigator.canShare({ files: [file] }) &&
               navigator.share) {
             navigator.share({ files: [file], title: pdfFileName }).then(function () {
-              pdfMsg.textContent = "共有しました。同じPDFを何回保存しても番号は進みません。";
+              stickyInfo.textContent = "共有しました（" + stickySummary() + "）";
             }, function (err) {
               if (err && err.name === "AbortError") return;
-              pdfMsg.textContent = "共有を開けませんでした。下の画像を長押しして保存してください。";
-              pdfImgs.scrollIntoView({ behavior: "smooth", block: "start" });
+              stickyInfo.textContent = "共有を開けませんでした。「PDFを開く」から保存してください。";
             });
           } else {
-            pdfMsg.textContent = "この画面では共有が使えません。下の画像を長押しして保存してください。";
-            pdfImgs.scrollIntoView({ behavior: "smooth", block: "start" });
+            stickyInfo.textContent = "この画面では共有が使えません。「PDFを開く」から保存してください。";
           }
         }
-        shareBtn.addEventListener("click", sharePdf);
         stickyShare.addEventListener("click", function () {
           if (pdfFailed && !pdfBlob) generatePdf(false);
           else sharePdf();
@@ -1693,7 +1677,8 @@
         stickyOpen.addEventListener("click", function (e) {
           if (stickyOpen.getAttribute("aria-disabled") === "true") e.preventDefault();
         });
-        /* 直接印刷：作成済みラベルだけがA4横・2枚並びで出る（番号は進まない） */
+        /* 直接印刷：作成済みラベルだけが出る（一枚作成は横向きで用紙いっぱい、
+           それ以外はA4横・2枚並び。番号は進まない） */
         stickyPrint.addEventListener("click", function () {
           if (creationBusy || !lastItems.length) return;
           window.print();
@@ -1720,7 +1705,8 @@
         });
         document.getElementById("btn-one").addEventListener("click", function () {
           var s = selected();
-          doGenerate([s], s.display + "・" + s.prio, { autoPdf: true });
+          doGenerate([s], s.display + "・" + s.prio + "（横向きでA4横いっぱい）",
+            { autoPdf: true, layout: "single" });
         });
         document.getElementById("btn-many").addEventListener("click", function () {
           var s = selected();
