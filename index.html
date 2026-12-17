@@ -366,6 +366,10 @@
         .count-row { grid-template-columns: 140px 1fr; }
         .kubun-btn { font-size: 16.5px; }
       }
+      .actions-panel .nextbox { margin-bottom: 12px; padding: 8px 12px; }
+      .actions-panel .nextbox .val { font-size: 19px; }
+      .actions-panel .nextbox .sub { font-size: 12.5px; }
+      @media (max-width: 560px) { .actions-panel .nextbox .val { font-size: 17px; } }
       .actions-note { font-size: 13.5px; color: #444; line-height: 1.65; margin: 12px 0 0; text-align: center; }
       /* 2枚作成：左右の区分選択（iPhoneでも押しやすい高さ） */
       .pair-box {
@@ -382,7 +386,6 @@
       }
       .pdf-panel .note { text-align: left; }
       .settings-panel .field { margin-bottom: 0; }
-      .history { background: #fff; }
 
 
       /* ---- 初期画面に主要ボタンまで入るよう圧縮 ---- */
@@ -419,26 +422,6 @@
         input#count { min-height: 52px; font-size: 18px; padding: 6px 2px; }
         .count-row .btn { min-height: 52px; }
       }
-
-      /* ---- 作成履歴 ---- */
-      .history { border: 2px solid #111; border-radius: 14px; padding: 16px; }
-      .history h2 { font-size: 19px; margin: 0 0 6px; }
-      .history .note { font-size: 13.5px; color: #444; line-height: 1.7; margin: 0 0 12px; }
-      .history table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
-      .history th, .history td {
-        border-bottom: 1px solid #ccc; padding: 8px 6px; text-align: left;
-        vertical-align: top; line-height: 1.5;
-      }
-      .history th { border-bottom: 2px solid #111; white-space: nowrap; }
-      .history td.num { font-variant-numeric: tabular-nums; letter-spacing: .04em; white-space: nowrap; }
-      .history td.when { white-space: nowrap; }
-      .history .none { color: #666; text-align: center; padding: 18px 6px; }
-      @media (max-width: 560px) {
-        .history table { font-size: 13px; }
-        .history th, .history td { padding: 7px 4px; }
-        .history td.when { white-space: normal; }
-      }
-      .copy-msg { font-size: 14px; font-weight: 700; text-align: center; margin: 10px 0 0; min-height: 1.4em; }
 
       /* ---- 番号を戻す確認 ---- */
       .modal {
@@ -485,28 +468,33 @@
         font-size: 12.5px; font-weight: 700; color: #333; text-align: center;
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 6px;
       }
-      .sticky-actions { display: grid; grid-template-columns: 1.5fr 1fr; gap: 10px; }
+      .sticky-actions { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 10px; }
       .sticky-actions .btn { margin-top: 0; min-height: 56px; font-size: 18px; padding: 8px 6px; }
+      @media (max-width: 560px) {
+        .sticky-actions { gap: 8px; }
+        .sticky-actions .btn { font-size: 16px; padding: 8px 4px; }
+      }
       a.btn.is-disabled { opacity: .45; pointer-events: none; }
+
+      /* 印刷専用エリア：作成済みラベルだけを保持し、画面には出さない。
+         作成前プレビューや「大きく表示」の状態に影響されず、
+         印刷では常に作成済みラベルがA4横・2枚並びになる。 */
+      #print-area { display: none; }
 
       @media print {
         @page { size: A4 landscape; margin: 5mm; }
+        html, body { background: #fff; }
         body { padding: 0; }
-        main { max-width: none; padding: 0; }
-        .banner, .kubun-panel, .actions-panel, .settings-panel, .warning, .status, .empty-note,
-        .preview-head, .preview-panel h2, .btn-zoom,
-        .pdf-panel, .payload, .history, .modal, .sticky-pdf { display: none !important; }
-        .preview-panel { border: none; padding: 0; margin: 0; background: #fff; }
-        .preview-panel .page { padding: 0; border: none; box-shadow: none; max-width: none; }
-        .preview-panel .sheet-wrap + .sheet-wrap { margin-top: 0; }
-        .sheet-wrap { page-break-after: always; break-after: page; }
-        .sheet-wrap:last-child { page-break-after: auto; break-after: auto; }
-        .page {
+        main, .sticky-pdf, .modal { display: none !important; }
+        #print-area { display: block; }
+        #print-area .sheet-wrap { page-break-after: always; break-after: page; }
+        #print-area .sheet-wrap:last-child { page-break-after: auto; break-after: auto; }
+        #print-area .page {
           width: 287mm; height: 198mm; aspect-ratio: auto;
-          margin: 0;
+          margin: 0; padding: 0;
         }
-        .blank { border: none; color: transparent; }
-        .cutline::before { top: 1mm; }
+        #print-area .blank { border: none; color: transparent; }
+        #print-area .cutline::before { top: 1mm; }
         * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       }
     </style>
@@ -533,7 +521,13 @@
       <div class="warning" id="warning" role="alert"></div>
 
       <section class="panel actions-panel" aria-label="作成">
-        <h2 class="step-head"><span class="step-num">2</span>作成してPDFにする</h2>
+        <h2 class="step-head"><span class="step-num">2</span>作成して印刷・PDFにする</h2>
+        <div class="nextbox" role="status" aria-label="次の番号">
+          <span class="cap">次の番号</span>
+          <span class="val">優先 <span id="next-prio">26050010000</span></span>
+          <span class="val">非優先 <span id="next-non">26100020000</span></span>
+          <span class="sub">作成済みの番号は再び作られません（自動保存）</span>
+        </div>
         <button type="button" class="btn btn-primary" id="btn-one">
           一枚作成
           <small id="btn-one-sub">優先地域・優先を1枚</small>
@@ -587,7 +581,7 @@
         </div>
         <details class="actions-details">
           <summary>作成のしかた・番号について（タップで開く）</summary>
-          <p class="actions-note">作成すると番号が連番で進み（優先は2605〜、非優先は2610〜の別系列）、作ったラベルは③プレビューに表示されます。PDFは画面下の固定ボタンから保存できます。次の番号と履歴はこのブラウザに自動保存され、同じブラウザで開き直すと続きから再開できます。</p>
+          <p class="actions-note">作成すると番号が連番で進み（優先は2605〜、非優先は2610〜の別系列）、作ったラベルは③プレビューに表示されます。印刷とPDF保存は画面下の固定ボタンからできます（どちらも番号は進みません）。次の番号はこのブラウザに自動保存され、同じブラウザで開き直すと続きから再開できます。</p>
           <ul>
             <li>2枚作成：上の左右の区分（同じ区分2枚も可）をA4横1枚に並べます。</li>
             <li>枚数指定：選んだ区分を指定枚数（1〜50枚）作ります。</li>
@@ -627,10 +621,10 @@
         <summary>使用前に確認<span class="more">注意事項を見る（タップ）</span></summary>
         <ul>
           <li>会社のルールで外部サイトの利用が認められる場合のみ使用してください。</li>
-          <li>入力した番号や作成したラベルのデータは<b>このブラウザの中だけで処理</b>し、外部へ送信しません。QRも端末内で生成します。次の番号と作成履歴（直近500件）は<b>このブラウザに自動保存</b>されます。</li>
+          <li>入力した番号や作成したラベルのデータは<b>このブラウザの中だけで処理</b>し、外部へ送信しません。QRも端末内で生成します。次の番号は<b>このブラウザに自動保存</b>されます。</li>
           <li>QRは実物と同じ形です。日本語は<b>Shift_JIS</b>で入り、番号は<b>優先が2605＋7桁、非優先が2610＋7桁</b>の別系列で連番になります。サンプル（優先26050009999／非優先26100019999）は読み取り端末で受け付けられたため、開始番号はその次の番号に設定してあります。</li>
           <li>QRは全区分共通で、違いは<b>優先（コード35）か非優先（コード36）かだけ</b>です。優先地域のみ優先、それ以外は全て非優先です。区分表示は実物どおり、黒帯・区分名・黒地の番号範囲で印字されます。</li>
-          <li>同じブラウザで開き直せば続きの番号から再開できます。ただし<b>別の端末・別のブラウザ・プライベートモードでは引き継がれず</b>、ブラウザのサイトデータを消すと初期番号に戻ります。Excel版とは台帳が別なので、両方で作ると番号が重なる恐れがあります。履歴のコピーを控えとして残してください。</li>
+          <li>同じブラウザで開き直せば続きの番号から再開できます。ただし<b>別の端末・別のブラウザ・プライベートモードでは引き継がれず</b>、ブラウザのサイトデータを消すと初期番号に戻ります。Excel版とは台帳が別なので、両方で作ると番号が重なる恐れがあります。別の端末で使うときは、開始番号に続きの番号を設定してください。</li>
         </ul>
       </details>
 
@@ -649,7 +643,7 @@
             <div class="note">優先地域以外の区分を作るときに使います。</div>
           </div>
         </div>
-        <div class="save-note" id="save-note">優先と非優先は別々に連番が進みます。次の番号と履歴はこのブラウザに自動保存されます。番号を戻すときは確認が出ます（重複防止）。</div>
+        <div class="save-note" id="save-note">優先と非優先は別々に連番が進みます。次の番号はこのブラウザに自動保存されます。番号を戻すときは確認が出ます（重複防止）。</div>
       </section>
 
       <details class="payload" id="payload-box" hidden>
@@ -657,24 +651,9 @@
         <code id="payload-text"></code>
       </details>
 
-      <section class="history" aria-label="作成履歴">
-        <h2>作成履歴</h2>
-        <p class="note">
-          履歴（直近500件）と次の番号はこのブラウザに自動保存され、同じブラウザで開き直すと続きから再開できます。
-          別の端末へ移るときや控えには、下のボタンでコピーして保存してください。
-        </p>
-        <table>
-          <thead>
-            <tr><th>日時</th><th>番号</th><th>区分</th><th>優先区分</th></tr>
-          </thead>
-          <tbody id="history-body">
-            <tr><td class="none" colspan="4">まだ作成していません</td></tr>
-          </tbody>
-        </table>
-        <button type="button" class="btn" id="btn-copy">履歴をコピー</button>
-        <p class="copy-msg" id="copy-msg" role="status"></p>
-      </section>
     </main>
+
+    <div id="print-area" aria-hidden="true"></div>
 
     <div class="sticky-pdf" id="sticky-pdf" hidden>
       <div class="sticky-inner">
@@ -682,6 +661,7 @@
         <div class="sticky-actions">
           <button type="button" class="btn btn-primary" id="sticky-share" disabled>PDF作成中…</button>
           <a class="btn is-disabled" id="sticky-open" href="#" target="_blank" rel="noopener" aria-disabled="true">PDFを開く</a>
+          <button type="button" class="btn" id="sticky-print" disabled>印刷</button>
         </div>
       </div>
     </div>
@@ -748,8 +728,8 @@
         var btnZoom = document.getElementById("btn-zoom");
         var statusEl = document.getElementById("status");
         var warningEl = document.getElementById("warning");
-        var historyBody = document.getElementById("history-body");
-        var copyMsg = document.getElementById("copy-msg");
+        var nextPrioEl = document.getElementById("next-prio");
+        var nextNonEl = document.getElementById("next-non");
         var payloadBox = document.getElementById("payload-box");
         var payloadText = document.getElementById("payload-text");
         var modal = document.getElementById("modal");
@@ -766,6 +746,8 @@
         var stickyInfo = document.getElementById("sticky-info");
         var stickyShare = document.getElementById("sticky-share");
         var stickyOpen = document.getElementById("sticky-open");
+        var stickyPrint = document.getElementById("sticky-print");
+        var printArea = document.getElementById("print-area");
         var btnOne = document.getElementById("btn-one");
         var btnBasic2 = document.getElementById("btn-basic2");
         var btnSix = document.getElementById("btn-six");
@@ -844,9 +826,11 @@
         function updateNext() {
           startInputs["優先"].value = fmtNum(nextNumbers["優先"]);
           startInputs["非優先"].value = fmtNum(nextNumbers["非優先"]);
+          nextPrioEl.textContent = fmtNum(nextNumbers["優先"]);
+          nextNonEl.textContent = fmtNum(nextNumbers["非優先"]);
         }
 
-        /* 次の番号と履歴をこのブラウザに自動保存し、開き直したら続きから再開する。
+        /* 次の番号（と内部の作成記録）をこのブラウザに自動保存し、開き直したら続きから再開する。
            保存できない環境（プライベートモード等）では従来どおりその場限りで動く。 */
         var STORAGE_KEY = "sashitate-menko-v1";
         var HISTORY_MAX = 500;
@@ -898,7 +882,7 @@
         }
         function updateSaveNote() {
           if (!storageAvailable) {
-            saveNote.textContent = "⚠ このブラウザでは自動保存できません。閉じる前に履歴をコピーし、" +
+            saveNote.textContent = "⚠ このブラウザでは自動保存できません。閉じる前に" +
               "次回の開始番号（優先 " + fmtNum(nextNumbers["優先"]) + "・非優先 " +
               fmtNum(nextNumbers["非優先"]) + "）を控えてください。";
             saveNote.className = "save-note warn";
@@ -906,10 +890,10 @@
           }
           saveNote.className = "save-note";
           saveNote.textContent = history.length ?
-            "このブラウザに自動保存済み（履歴" + history.length + "件）。同じブラウザで開き直すと、優先 " +
+            "このブラウザに自動保存済みです。同じブラウザで開き直すと、優先 " +
               fmtNum(nextNumbers["優先"]) + "・非優先 " + fmtNum(nextNumbers["非優先"]) +
               " の続きから再開します。番号を戻すときは確認が出ます（重複防止）。" :
-            "次の番号と履歴はこのブラウザに自動保存されます。同じブラウザで開き直すと続きから再開できます。" +
+            "次の番号はこのブラウザに自動保存されます。同じブラウザで開き直すと続きから再開できます。" +
               "番号を戻すときは確認が出ます（重複防止）。";
         }
         function saveState() {
@@ -945,7 +929,6 @@
           history = stored.history;
           lastSavedAt = stored.savedAt;
           updateNext();
-          renderHistory();
           updateSaveNote();
           if (previewMode) renderPreview();
           return true;
@@ -1032,8 +1015,8 @@
 
         /* 作成後・作成前とも、ラベルを左右2枚ずつ並べて表示する。
            1枚だけのときは左にラベル、右は空白、中央に切り取り線。 */
-        function renderLabels(items, isPreview) {
-          preview.innerHTML = "";
+        function appendSheets(container, items) {
+          container.innerHTML = "";
           var pages = Math.ceil(items.length / 2);
           for (var p = 0; p < pages; p++) {
             var left = items[p * 2];
@@ -1061,49 +1044,22 @@
             cut.setAttribute("aria-hidden", "true");
             page.appendChild(cut);
             wrap.appendChild(page);
-            preview.appendChild(wrap);
+            container.appendChild(wrap);
           }
+        }
+
+        function renderLabels(items, isPreview) {
+          appendSheets(preview, items);
           hasLabels = !isPreview && items.length > 0;
+          /* 印刷対象は作成済みラベルだけ。作成前プレビューでは印刷エリアを
+             更新しないので、未作成の番号が印刷されることはない。 */
+          if (!isPreview) appendSheets(printArea, items);
         }
 
         /* 作成したら拡大表示を解除して、通常のプレビューに戻す */
         function showA4Preview() {
           previewPanel.classList.remove("zoom");
           btnZoom.textContent = "大きく表示";
-        }
-
-        function renderHistory() {
-          historyBody.innerHTML = "";
-          if (!history.length) {
-            var tr = document.createElement("tr");
-            var td = document.createElement("td");
-            td.className = "none";
-            td.colSpan = 4;
-            td.textContent = "まだ作成していません";
-            tr.appendChild(td);
-            historyBody.appendChild(tr);
-            return;
-          }
-          if (history.length > 50) {
-            var noteTr = document.createElement("tr");
-            var noteTd = document.createElement("td");
-            noteTd.className = "none";
-            noteTd.colSpan = 4;
-            noteTd.textContent = "直近50件を表示しています（保存は" + history.length + "件・コピーは全件）";
-            noteTr.appendChild(noteTd);
-            historyBody.appendChild(noteTr);
-          }
-          history.slice(-50).forEach(function (h) {
-            var tr = document.createElement("tr");
-            [h.when, h.number, h.kubun, h.prio].forEach(function (v, i) {
-              var td = document.createElement("td");
-              if (i === 0) td.className = "when";
-              if (i === 1) td.className = "num";
-              td.textContent = v;
-              tr.appendChild(td);
-            });
-            historyBody.appendChild(tr);
-          });
         }
 
         /* 優先地域は優先のみ、それ以外の区分は非優先のみ（固定表示）。
@@ -1168,6 +1124,8 @@
           var openReady = !!pdfBlob && !pdfBusy && !creationBusy;
           stickyOpen.classList.toggle("is-disabled", !openReady);
           stickyOpen.setAttribute("aria-disabled", openReady ? "false" : "true");
+          /* 印刷はPDFの完成を待たず、作成済みラベルがあれば使える */
+          stickyPrint.disabled = creationBusy || !lastItems.length;
         }
         function setCreationBusy(busy) {
           creationBusy = busy;
@@ -1187,7 +1145,7 @@
         }
 
         /* 作成前プレビュー：選んだ区分のラベルを1枚表示する（全区分QR表示）。
-           番号はまだ使わず、履歴にも入れない。作成したら以後は作成済みラベルを固定表示し、
+           番号はまだ使わない。作成したら以後は作成済みラベルを固定表示し、
            別の区分を選ぶとその区分のプレビューに切り替わる。 */
         function renderPairPreview() {
           var specs = pairSpecs();
@@ -1304,8 +1262,7 @@
               });
             });
             if (history.length > HISTORY_MAX) history = history.slice(-HISTORY_MAX);
-            renderHistory();
-            var last = items[items.length - 1].number;
+              var last = items[items.length - 1].number;
             nextNumbers = counters;
             updateNext();
             saveState();
@@ -1678,7 +1635,7 @@
               /* 作成直後はA4用紙プレビューを見せ、保存は画面下の固定ボタンからできることを伝える。
                  PDFボタンから作り直したときは保存ボタン側へ移動する。 */
               if (scrollToPreview) {
-                statusEl.textContent += " PDFは画面下の固定ボタンから保存できます。";
+                statusEl.textContent += " 印刷とPDF保存は画面下の固定ボタンからできます。";
                 previewPanel.scrollIntoView({ behavior: "smooth", block: "start" });
               } else {
                 pdfResult.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -1736,6 +1693,11 @@
         stickyOpen.addEventListener("click", function (e) {
           if (stickyOpen.getAttribute("aria-disabled") === "true") e.preventDefault();
         });
+        /* 直接印刷：作成済みラベルだけがA4横・2枚並びで出る（番号は進まない） */
+        stickyPrint.addEventListener("click", function () {
+          if (creationBusy || !lastItems.length) return;
+          window.print();
+        });
 
         [pairLeft, pairRight].forEach(function (sel) {
           sel.addEventListener("change", function () {
@@ -1775,39 +1737,6 @@
         });
         countInput.addEventListener("change", clampedCount);
 
-        document.getElementById("btn-copy").addEventListener("click", function () {
-          if (!history.length) {
-            copyMsg.textContent = "履歴がまだありません。";
-            return;
-          }
-          var lines = ["日時\t番号\t区分\t優先区分"];
-          history.forEach(function (h) {
-            lines.push([h.when, h.number, h.kubun, h.prio].join("\t"));
-          });
-          var text = lines.join("\n");
-          function done() { copyMsg.textContent = "履歴 " + history.length + "件をコピーしました。"; }
-          function fallback() {
-            var ta = document.createElement("textarea");
-            ta.value = text;
-            ta.style.position = "fixed";
-            ta.style.opacity = "0";
-            document.body.appendChild(ta);
-            ta.select();
-            try {
-              document.execCommand("copy");
-              done();
-            } catch (e) {
-              copyMsg.textContent = "コピーできませんでした。表を長押し／ドラッグして選択してください。";
-            }
-            document.body.removeChild(ta);
-          }
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(done, fallback);
-          } else {
-            fallback();
-          }
-        });
-
         btnZoom.addEventListener("click", function () {
           var zoomed = previewPanel.classList.toggle("zoom");
           this.textContent = zoomed ? "A4表示に戻す" : "大きく表示";
@@ -1817,11 +1746,10 @@
         syncKubunUI();
         syncPairUI();
         updateNext();
-        renderHistory();
         renderPreview();
         updatePdfControls();
         if (history.length) {
-          statusEl.textContent += "（前回の続きを復元：履歴" + history.length + "件）";
+          statusEl.textContent += "（前回の続きの番号を復元しました）";
         }
       })();
     </script>
