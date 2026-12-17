@@ -210,20 +210,33 @@
         font-weight: 700;
       }
       .label .top { position: relative; width: calc(100% - 6cqw); height: 13cqw; flex: none; margin-top: 2cqw; }
+      /* 横棒は左へ伸ばしてラベル左端近く（左から0.3cqw）まで通すが、
+         ○無証の円の内側では見えないようにする。
+         .top は左右3cqwずつの余白があるので、left:-2.7cqw でラベル座標0.3cqwになる。
+         無証の丸に白い背景を付けて横棒を隠し、文字は白地に黒で読めるようにする。
+         十字は少し大きめ：横棒の太さ5.2cqw（円の中心6.5cqwに合わせ top:3.9cqw） */
       .label .musho {
-        position: absolute; left: 0; top: 0;
+        position: absolute; left: 0; top: 0; z-index: 2;
         width: 13cqw; height: 13cqw;
         border: .9cqw solid #000; border-radius: 50%;
+        background: #fff;
         display: flex; flex-direction: column; align-items: center; justify-content: center;
       }
-      .label .musho span { display: block; font-size: 4.8cqw; font-weight: 800; line-height: 1.08; }
-      .label .cross-h {
-        position: absolute; left: 19cqw; right: 2cqw; top: 4.6cqw;
-        height: 4.4cqw; background: #000;
+      .label .musho span {
+        display: block; font-size: 4.8cqw; font-weight: 800; line-height: 1.08;
       }
+      .label .cross-h {
+        position: absolute; left: -2.7cqw; right: .3cqw; top: 3.9cqw; z-index: 1;
+        height: 5.2cqw; background: #000;
+      }
+      /* 縦棒の中心をラベル幅の中央に合わせる：
+         .top は左右3cqwずつの余白で幅94cqwなので、ラベル中央は
+         .top 内では47cqw。幅5.8cqwの縦棒は left:44.1cqw で中心が47cqwになる。
+         長さは .top（13cqw）の上下に0.8cqwずつ伸ばして14.6cqwにし、
+         下の区分表示（1cqw下）には触れない */
       .label .cross-v {
-        position: absolute; left: 51cqw; top: 0;
-        width: 5cqw; height: 13cqw; background: #000;
+        position: absolute; left: 44.1cqw; top: -.8cqw;
+        width: 5.8cqw; height: 14.6cqw; background: #000;
       }
       /* 実物の区分表示：黒帯（つくば作業所／行先）＋区分名＋黒地に白文字の番号範囲 */
       .label .realblock {
@@ -234,33 +247,42 @@
       }
       .label .real-head {
         background: #000; color: #fff;
-        font-size: 5.6cqw; font-weight: 800; line-height: 1.25;
+        font-size: 6cqw; font-weight: 800; line-height: 1.25;
         padding: .7cqw 0; white-space: nowrap;
       }
       .label .real-name {
         font-weight: 800; line-height: 1.22;
         padding: .5cqw 0 .3cqw; white-space: nowrap; letter-spacing: .02em;
       }
-      .label .real-name.n2, .label .real-name.n3 { font-size: 15.5cqw; }
-      .label .real-name.n4 { font-size: 14cqw; }
-      .label .real-name.n6 { font-size: 11.8cqw; }
+      /* QRを30cqwまで小さくした分、区分名・番号帯・優先/非優先を少し大きく。
+         6文字（航空搭載地域）は横幅いっぱいなので15cqwが上限 */
+      .label .real-name.n2, .label .real-name.n3 { font-size: 17cqw; }
+      .label .real-name.n4 { font-size: 16.8cqw; }
+      .label .real-name.n6 { font-size: 15cqw; }
       .label .real-range {
         background: #000; color: #fff;
-        height: 30cqw;
+        height: 33cqw;
         display: flex; flex-direction: column; align-items: center; justify-content: center;
       }
       .label .range-line {
-        font-size: 12.8cqw; font-weight: 800; line-height: 1.18;
+        font-size: 13.8cqw; font-weight: 800; line-height: 1.18;
         white-space: nowrap; letter-spacing: .01em;
       }
-      .label .range-line.single { font-size: 16.5cqw; }
-      .label .range-line.small { font-size: 8.8cqw; }
-      .label .prio { font-size: 8.5cqw; font-weight: 800; line-height: 1.2; margin-top: .8cqw; white-space: nowrap; }
-      .label .qrwrap { width: 40cqw; margin-top: 1cqw; flex: none; }
+      .label .range-line.single { font-size: 19.5cqw; }
+      .label .range-line.small { font-size: 10.4cqw; }
+      .label .prio { font-size: 10.2cqw; font-weight: 800; line-height: 1.2; margin-top: .8cqw; white-space: nowrap; }
+      /* 従来の配置：QR（30cqw＝ラベル幅の30%、余白4モジュール込み）は中央、
+         番号はQRの下に右寄せで小さく表示する */
+      .label .qrrow {
+        width: calc(100% - 6cqw); margin-top: .6cqw; flex: none;
+        display: flex; flex-direction: column; align-items: center;
+      }
+      .label .qrwrap { width: 30cqw; flex: none; }
       .label .qrwrap canvas { display: block; width: 100%; height: auto; }
       .label .num {
-        text-align: right; font-size: 4.4cqw; font-weight: 600;
-        margin-top: 1cqw; letter-spacing: .03em; line-height: 1.25;
+        align-self: stretch; white-space: nowrap;
+        text-align: right; font-size: 4.8cqw; font-weight: 700;
+        letter-spacing: .01em; line-height: 1.25; margin-top: .4cqw;
         font-variant-numeric: tabular-nums;
       }
       .label .bottom {
@@ -269,21 +291,21 @@
         width: 100%;
         border-top: 1.2cqw solid #000;
         display: flex; align-items: stretch;
-        height: 10cqw; flex: none;
+        height: 10.6cqw; flex: none;
       }
       .label .bottom .pallet {
         background: #000; color: #fff;
         display: flex; align-items: center; justify-content: center;
-        font-size: 5.2cqw; font-weight: 700; line-height: 1;
+        font-size: 5.6cqw; font-weight: 700; line-height: 1;
         padding: 0 3.5cqw; white-space: nowrap;
       }
       .label .bottom .zip {
         flex: 1; display: flex; align-items: center; justify-content: center;
-        font-size: 6.4cqw; font-weight: 700; line-height: 1; letter-spacing: .02em; white-space: nowrap;
+        font-size: 6.8cqw; font-weight: 700; line-height: 1; letter-spacing: .02em; white-space: nowrap;
       }
       .label .bottom .koga {
         display: flex; align-items: center;
-        font-size: 5cqw; font-weight: 700; line-height: 1;
+        font-size: 5.4cqw; font-weight: 700; line-height: 1;
         padding-right: 3cqw; white-space: nowrap;
       }
 
@@ -641,7 +663,7 @@
           <li>会社のルールで外部サイトの利用が認められる場合のみ使用してください。</li>
           <li>入力した番号や作成したラベルのデータは<b>このブラウザの中だけで処理</b>し、外部へ送信しません。QRも端末内で生成します。次の番号は<b>このブラウザに自動保存</b>されます。</li>
           <li>QRは実物と同じ形です。日本語は<b>Shift_JIS</b>で入り、番号は<b>優先が2605＋7桁、非優先が2610＋7桁</b>の別系列で連番になります。サンプル（優先26050009999／非優先26100019999）は読み取り端末で受け付けられたため、開始番号はその次の番号に設定してあります。</li>
-          <li>QRは全区分共通で、違いは<b>優先（コード35）か非優先（コード36）かだけ</b>です。優先地域のみ優先、それ以外は全て非優先です。区分表示は実物どおり、黒帯・区分名・黒地の番号範囲で印字されます。</li>
+          <li>QRの違いは<b>優先（コード35）か非優先（コード36）か</b>と、<b>30 土浦だけ、つくば作業所側の項目が土浦局（3008799・土浦／土浦局）</b>になる点です。古河の306879900101は土浦でもそのままです。優先地域のみ優先、それ以外は全て非優先です。ラベル下部は送り元の<b>古河固定</b>で、土浦でも「パレット 306-8799 古河局」のままです。区分表示は実物どおり、黒帯・区分名・黒地の番号範囲で印字されます。</li>
           <li>同じブラウザで開き直せば続きの番号から再開できます。ただし<b>別の端末・別のブラウザ・プライベートモードでは引き継がれず</b>、ブラウザのサイトデータを消すと初期番号に戻ります。Excel版とは台帳が別なので、両方で作ると番号が重なる恐れがあります。別の端末で使うときは、開始番号に続きの番号を設定してください。</li>
         </ul>
       </details>
@@ -703,15 +725,18 @@
       (function () {
         "use strict";
         /* 実物QRの日本語はShift_JISバイト列。QR文字列に現れる日本語は
-           「つく作業」「つくば作業所」だけなので、その文字のShift_JISコードを
-           直接バイト列として渡す（UTF-8にはしない）。 */
+           「つく作業」「つくば作業所」と、30 土浦の「土浦」「土浦局」だけなので、
+           その文字のShift_JISコードを直接バイト列として渡す（UTF-8にはしない）。 */
         var SJIS_BYTES = {
           "つ": [0x82, 0xC2],
           "く": [0x82, 0xAD],
           "作": [0x8D, 0xEC],
           "業": [0x8B, 0xC6],
           "ば": [0x82, 0xCE],
-          "所": [0x8F, 0x8A]
+          "所": [0x8F, 0x8A],
+          "土": [0x93, 0x79],
+          "浦": [0x89, 0x59],
+          "局": [0x8B, 0xC7]
         };
         qrcode.stringToBytes = function (text) {
           var bytes = [];
@@ -819,9 +844,18 @@
             " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
         }
 
-        /* 実物のQR文字列。優先=35 / 非優先=36 */
-        function qrPayload(prio, numStr) {
+        /* 実物のQR文字列。優先=35 / 非優先=36。
+           30 土浦だけ、つくば作業所側の項目が土浦局に置き換わる
+           （305081600101→300879900101、3050816→3008799、
+           つく作業→土浦、つくば作業所→土浦局）。
+           古河の306879900101と、ラベル下部の印字（パレット 306-8799 古河局）は
+           全区分で固定。他区分のQRは従来どおり。 */
+        function qrPayload(prio, numStr, kubun) {
           var code = prio === "優先" ? "35" : "36";
+          if (kubun === "30 土浦") {
+            return "FAA:01,04," + code + ",300879900101,3008799,,土浦,土浦局," +
+              "306879900101,,,30,,," + numStr + ";";
+          }
           return "FAA:01,04," + code + ",305081600101,3050816,,つく作業,つくば作業所," +
             "306879900101,,,30,,," + numStr + ";";
         }
@@ -1013,7 +1047,8 @@
             '<div class="real-name n' + spec.name.length + '"></div>' +
             '<div class="real-range">' + rangeHtml + "</div></div>" +
             '<div class="prio"></div>' +
-            '<div class="qrwrap"><canvas role="img" aria-label="QRコード"></canvas>' +
+            '<div class="qrrow"><div class="qrwrap">' +
+            '<canvas role="img" aria-label="QRコード"></canvas></div>' +
             '<div class="num"></div></div>' +
             '<div class="bottom"><div class="pallet">パレット</div>' +
             '<div class="zip">306-8799</div><div class="koga">古河局</div></div>';
@@ -1021,7 +1056,7 @@
           el.querySelector(".real-name").textContent = spec.name;
           el.querySelector(".prio").textContent = item.prio;
           el.querySelector(".num").textContent = item.number;
-          drawQr(el.querySelector("canvas"), qrPayload(item.prio, item.number));
+          drawQr(el.querySelector("canvas"), qrPayload(item.prio, item.number, item.kubun));
           return el;
         }
 
@@ -1099,7 +1134,8 @@
         }
 
         /* 優先地域は優先のみ、それ以外の区分は非優先のみ（固定表示）。
-           QRは全区分共通で、違いは優先35／非優先36だけ。 */
+           QRの違いは優先35／非優先36と、30 土浦だけつくば作業所側が
+           土浦局（3008799・土浦／土浦局）になる点（古河306879900101は固定）。 */
         var current = { kubun: "優先地域", display: "優先地域" };
         function forcedPrio(kubun) {
           return kubun === "優先地域" ? "優先" : "非優先";
@@ -1198,7 +1234,7 @@
           });
           renderLabels(items, true, "pair");
           payloadText.textContent = items.map(function (it) {
-            return qrPayload(it.prio, it.number);
+            return qrPayload(it.prio, it.number, it.kubun);
           }).join("\n");
           payloadBox.hidden = false;
           statusEl.textContent = "2枚作成のプレビュー：左 " + items[0].display + "・" +
@@ -1212,7 +1248,7 @@
           var raw = startInputs[s.prio].value.replace(/[\s-]/g, "");
           if (!/^\d{11}$/.test(raw) || raw.indexOf(NUM_PREFIX[s.prio]) !== 0) return;
           renderLabels([{ kubun: s.kubun, display: s.display, prio: s.prio, number: raw }], true, "single");
-          payloadText.textContent = qrPayload(s.prio, raw);
+          payloadText.textContent = qrPayload(s.prio, raw, s.kubun);
           payloadBox.hidden = false;
           statusEl.textContent = s.display + "・" + s.prio + "／" + raw +
             "（作成前・プレビューは縦表示、印刷／PDFは横向きでA4横いっぱい）";
@@ -1301,7 +1337,7 @@
             nextNumbers = counters;
             updateNext();
             saveState();
-            payloadText.textContent = qrPayload(items[items.length - 1].prio, last);
+            payloadText.textContent = qrPayload(items[items.length - 1].prio, last, items[items.length - 1].kubun);
             payloadBox.hidden = false;
             statusEl.textContent = "作成しました：" + label + " " + n + "枚（" +
               summarizeNumbers(items) + "）。次の番号 優先 " + fmtNum(nextNumbers["優先"]) +
@@ -1410,46 +1446,56 @@
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
 
-          /* 上部：○無証＋十字（真ん中寄り） */
+          /* 上部：○無証＋十字（画面表示と同じ少し大きめの寸法）。
+             横棒は左へ伸ばしてラベル左端近く（左から0.3）まで通すが、
+             円の内側は白く塗って横棒を隠し、無証の文字は白地に黒で描く */
           var topY = 2;
+          ctx.fillRect(X(0.3), Y(topY + 3.9), 96.4 * u, 5.2 * u);
+          /* 縦棒の中心（47.1＋2.9＝50）をラベル幅の中央に合わせ、
+             長さは上下に0.8ずつ伸ばす */
+          ctx.fillRect(X(47.1), Y(topY - 0.8), 5.8 * u, 14.6 * u);
           ctx.lineWidth = 0.9 * u;
+          ctx.beginPath();
+          ctx.arc(X(9.5), Y(topY + 6.5), 6.5 * u, 0, Math.PI * 2);
+          ctx.fillStyle = "#ffffff";
+          ctx.fill();
           ctx.beginPath();
           ctx.arc(X(9.5), Y(topY + 6.5), 6.5 * u - ctx.lineWidth / 2, 0, Math.PI * 2);
           ctx.stroke();
+          ctx.fillStyle = "#000000";
           ctx.font = "800 " + (4.8 * u) + "px " + PDF_FONT;
           ctx.fillText("無", X(9.5), Y(topY + 6.5 - 2.59));
           ctx.fillText("証", X(9.5), Y(topY + 6.5 + 2.59));
-          ctx.fillRect(X(22), Y(topY + 4.6), 73 * u, 4.4 * u);
-          ctx.fillRect(X(54), Y(topY), 5 * u, 13 * u);
+          ctx.strokeStyle = "#000000";
 
           /* 実物の区分表示ブロック（x=3〜97） */
           var by = topY + 13 + 1;
           ctx.lineWidth = 0.55 * u;
           /* 黒帯 */
-          ctx.fillRect(X(3), Y(by), 94 * u, 8.4 * u);
+          ctx.fillRect(X(3), Y(by), 94 * u, 8.9 * u);
           ctx.fillStyle = "#ffffff";
-          ctx.font = "800 " + (5.6 * u) + "px " + PDF_FONT;
-          ctx.fillText(spec.head, X(50), Y(by + 4.2));
+          ctx.font = "800 " + (6 * u) + "px " + PDF_FONT;
+          ctx.fillText(spec.head, X(50), Y(by + 4.45));
           ctx.fillStyle = "#000000";
-          by += 8.4;
-          /* 区分名 */
-          var nameSize = spec.name.length >= 6 ? 11.8 :
-            spec.name.length === 4 ? 14 : 15.5;
+          by += 8.9;
+          /* 区分名（画面表示と同じ大きさ） */
+          var nameSize = spec.name.length >= 6 ? 15 :
+            spec.name.length === 4 ? 16.8 : 17;
           var nameH = nameSize * 1.22 + 0.8;
           ctx.font = "800 " + (nameSize * u) + "px " + PDF_FONT;
           ctx.fillText(spec.name, X(50), Y(by + nameH / 2));
           by += nameH;
-          /* 黒地に白文字の番号範囲（高さ30固定） */
-          ctx.fillRect(X(3), Y(by), 94 * u, 30 * u);
+          /* 黒地に白文字の番号範囲（高さ33固定） */
+          ctx.fillRect(X(3), Y(by), 94 * u, 33 * u);
           ctx.fillStyle = "#ffffff";
           var lines = spec.ranges.map(function (r) {
             return {
               text: r,
-              size: r.length > 7 ? 8.8 : (spec.ranges.length === 1 ? 16.5 : 12.8)
+              size: r.length > 7 ? 10.4 : (spec.ranges.length === 1 ? 19.5 : 13.8)
             };
           });
           var totalH = lines.reduce(function (a, l) { return a + l.size * 1.18; }, 0);
-          var ly = by + (30 - totalH) / 2;
+          var ly = by + (33 - totalH) / 2;
           lines.forEach(function (l) {
             ctx.font = "800 " + (l.size * u) + "px " + PDF_FONT;
             ctx.fillText(l.text, X(50), Y(ly + l.size * 1.18 / 2));
@@ -1457,50 +1503,52 @@
           });
           ctx.fillStyle = "#000000";
           /* ブロック外枠 */
-          ctx.strokeRect(X(3), Y(topY + 14), 94 * u, (by + 30 - (topY + 14)) * u);
-          by += 30;
+          ctx.strokeRect(X(3), Y(topY + 14), 94 * u, (by + 33 - (topY + 14)) * u);
+          by += 33;
 
           /* 優先／非優先 */
-          ctx.font = "800 " + (8.5 * u) + "px " + PDF_FONT;
-          ctx.fillText(item.prio, X(50), Y(by + 0.8 + 5.1));
-          by += 0.8 + 10.2;
+          ctx.font = "800 " + (10.2 * u) + "px " + PDF_FONT;
+          ctx.fillText(item.prio, X(50), Y(by + 0.8 + 6.12));
+          by += 0.8 + 12.24;
 
-          /* QR（余白4モジュール込みで40cqw）＋右寄せ番号 */
-          var qrY = by + 1;
-          var qr = makeQr(qrPayload(item.prio, item.number));
+          /* 従来の配置（画面表示と同じ）：
+             QRは中央に余白4モジュール込み30cqw（ラベル幅の30%）、番号はQRの下に右寄せで小さく */
+          var qrY = by + 0.6;
+          var qr = makeQr(qrPayload(item.prio, item.number, item.kubun));
           if (qr) {
             var count = qr.getModuleCount();
-            var cell = 40 * u / (count + 8);
+            var cell = 30 * u / (count + 8);
             for (var r = 0; r < count; r++) {
               for (var c = 0; c < count; c++) {
                 if (qr.isDark(r, c)) {
-                  ctx.fillRect(X(30) + (c + 4) * cell, Y(qrY) + (r + 4) * cell,
+                  ctx.fillRect(X(35) + (c + 4) * cell, Y(qrY) + (r + 4) * cell,
                     cell + 0.5, cell + 0.5);
                 }
               }
             }
           }
-          ctx.font = "600 " + (4.4 * u) + "px " + PDF_FONT;
+          /* 番号：QRの下、右端（97cqw）に右寄せ */
+          ctx.font = "700 " + (4.8 * u) + "px " + PDF_FONT;
           ctx.textAlign = "right";
-          ctx.fillText(item.number, X(70), Y(qrY + 40 + 1 + 2.75));
+          ctx.fillText(item.number, X(97), Y(qrY + 30 + 0.4 + 3));
           ctx.textAlign = "center";
 
           /* 下部：太線＋パレット／306-8799／古河局 */
-          var bottomH = 10 * u;
+          var bottomH = 10.6 * u;
           var bottomY = y + h - bottomH;
           ctx.fillRect(x, bottomY - 1.2 * u, w, 1.2 * u);
-          ctx.font = "700 " + (5.2 * u) + "px " + PDF_FONT;
+          ctx.font = "700 " + (5.6 * u) + "px " + PDF_FONT;
           var palletW = ctx.measureText("パレット").width + 7 * u;
           ctx.fillRect(x, bottomY, palletW, bottomH);
           ctx.fillStyle = "#ffffff";
           ctx.fillText("パレット", x + palletW / 2, bottomY + bottomH / 2);
           ctx.fillStyle = "#000000";
-          ctx.font = "700 " + (5 * u) + "px " + PDF_FONT;
+          ctx.font = "700 " + (5.4 * u) + "px " + PDF_FONT;
           var kogaW = ctx.measureText("古河局").width + 3 * u;
           ctx.textAlign = "right";
           ctx.fillText("古河局", x + w - 3 * u, bottomY + bottomH / 2);
           ctx.textAlign = "center";
-          ctx.font = "700 " + (6.4 * u) + "px " + PDF_FONT;
+          ctx.font = "700 " + (6.8 * u) + "px " + PDF_FONT;
           ctx.fillText("306-8799", x + palletW + (w - palletW - kogaW) / 2,
             bottomY + bottomH / 2);
           ctx.restore();
