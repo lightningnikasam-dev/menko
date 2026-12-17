@@ -1,0 +1,1829 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>差立メンコ</title>
+    <style>
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: #e9e9e9;
+        color: #111111;
+        font-family: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Hiragino Sans",
+          "Yu Gothic", "Noto Sans JP", sans-serif;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      main { max-width: 1080px; margin: 0 auto; padding: 10px 14px 40px; }
+
+      .banner {
+        border: 3px solid #c62828;
+        border-radius: 12px;
+        padding: 12px 16px;
+        margin-bottom: 14px;
+        background: #fff5f5;
+      }
+      .banner { padding: 10px 14px; margin-bottom: 12px; }
+      .banner summary {
+        font-size: 17px; font-weight: 800; color: #c62828;
+        line-height: 1.5; text-align: center; cursor: pointer;
+        list-style: none; padding: 4px 0;
+      }
+      .banner summary::-webkit-details-marker { display: none; }
+      .banner summary .more { display: block; font-size: 13px; font-weight: 700; color: #8e1414; margin-top: 2px; }
+      .banner ul { margin: 10px 0 0; padding-left: 1.3em; font-size: 14.5px; line-height: 1.75; }
+      .banner b { color: #c62828; }
+
+      .controls {
+        border: 2px solid #111;
+        border-radius: 14px;
+        padding: 16px;
+        margin-bottom: 18px;
+      }
+      .field { margin-bottom: 14px; }
+      .field label { display: block; font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+      select, input[type="number"], input[type="text"] {
+        width: 100%;
+        min-height: 56px;
+        font-size: 19px;
+        font-weight: 700;
+        padding: 10px 12px;
+        border: 2px solid #111;
+        border-radius: 10px;
+        background: #fff;
+        color: #111;
+        font-family: inherit;
+      }
+      input.start-input { font-variant-numeric: tabular-nums; letter-spacing: .06em; }
+      select:disabled { background: #eeeeee; color: #555555; }
+      .field .note { font-size: 13.5px; color: #444; margin-top: 6px; line-height: 1.6; }
+      .field .note.warn { color: #c62828; font-weight: 700; }
+      .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      @media (max-width: 560px) { .row2 { grid-template-columns: 1fr; gap: 0; } }
+      .stepper { display: grid; grid-template-columns: 56px 1fr 56px; gap: 8px; }
+      .stepper button {
+        min-height: 56px; font-size: 26px; font-weight: 800;
+        border: 2px solid #111; border-radius: 10px; background: #f2f2f2; color: #111;
+        cursor: pointer; touch-action: manipulation; font-family: inherit;
+      }
+      .stepper input { text-align: center; }
+
+      .nextbox {
+        display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px;
+        background: #f2f2f2; border: 2px solid #111; border-radius: 10px;
+        padding: 10px 14px; margin-bottom: 4px;
+      }
+      .nextbox .cap { font-size: 15px; font-weight: 700; }
+      .nextbox .val {
+        font-size: 26px; font-weight: 800; letter-spacing: .06em;
+        font-variant-numeric: tabular-nums;
+      }
+      .nextbox .sub { font-size: 13px; color: #444; }
+
+      .btn {
+        display: block; width: 100%;
+        min-height: 60px;
+        font-size: 20px; font-weight: 800;
+        border-radius: 12px; border: 2px solid #111;
+        cursor: pointer; touch-action: manipulation;
+        margin-top: 12px; padding: 12px 10px;
+        background: #fff; color: #111; font-family: inherit;
+      }
+      .btn:active { transform: translateY(1px); }
+      .btn-primary { background: #111; color: #fff; }
+      .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+      .btn-grid .btn { margin-top: 0; height: 100%; }
+      @media (max-width: 640px) { .btn-grid { grid-template-columns: 1fr; } }
+
+      /* ---- ラベルプレビュー（主表示） ---- */
+      .preview-panel {
+        border: 2px solid #111; border-radius: 14px;
+        padding: 16px; margin-bottom: 18px; background: #f2f2f2;
+      }
+      .preview-panel h2 { font-size: 21px; margin: 0; text-align: center; }
+      .preview-panel .status { margin: 8px 0 14px; }
+      .preview-panel .page {
+        margin-bottom: 0; padding: 0;
+        border: none; box-shadow: none; background: transparent;
+      }
+      .preview-panel .sheet-wrap + .sheet-wrap { margin-top: 18px; }
+      .preview-panel .empty-note { background: #fff; margin-bottom: 0; }
+      .preview-actions { margin-top: 4px; }
+      .btn-zoom {
+        display: block; margin: 10px auto 0; min-height: 44px; padding: 8px 18px;
+        font-size: 15px; font-weight: 700; border: 2px solid #111; border-radius: 999px;
+        background: #fff; color: #111; cursor: pointer; font-family: inherit;
+        touch-action: manipulation;
+      }
+      /* 大きく表示：ラベルを縦に並べて1枚ずつ大きく見せる */
+      .preview-panel.zoom .page {
+        grid-template-columns: 1fr; aspect-ratio: auto; gap: 16px;
+        background: transparent; border: none; box-shadow: none; padding: 0;
+      }
+      .preview-panel.zoom .blank, .preview-panel.zoom .cutline { display: none; }
+      .preview-panel.zoom .label {
+        aspect-ratio: 148 / 210; width: 100%; max-width: 440px; margin: 0 auto;
+      }
+      #pdf-imgs { margin-top: 12px; }
+      #pdf-imgs img {
+        display: block; width: 100%; height: auto;
+        border: 1px solid #ccc; box-shadow: 0 2px 10px rgba(0,0,0,.14);
+      }
+      #pdf-imgs img + img { margin-top: 12px; }
+      @media (max-width: 560px) { .preview-panel { padding: 12px 10px; } }
+
+      /* ---- A4横PDF ---- */
+      .pdf-panel {
+        border: 3px solid #111; border-radius: 14px;
+        padding: 16px; margin-bottom: 22px; background: #fff;
+      }
+      .pdf-panel[hidden] { display: none; }
+      .pdf-panel .note {
+        font-size: 14.5px; color: #333; line-height: 1.7;
+        margin: 0; text-align: center;
+      }
+      .btn-pdf { background: #111; color: #fff; font-size: 23px; min-height: 70px; }
+      .pdf-result { margin-top: 12px; }
+      .pdf-result[hidden] { display: none; }
+      .pdf-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      @media (max-width: 560px) { .pdf-actions { grid-template-columns: 1fr; gap: 0; } }
+      .pdf-actions .btn { margin-top: 12px; }
+      a.btn {
+        display: flex; align-items: center; justify-content: center;
+        text-decoration: none; text-align: center;
+      }
+      .btn-share { background: #e8f0fe; }
+      .pdf-msg {
+        font-size: 15px; font-weight: 700; text-align: center;
+        line-height: 1.7; margin: 12px 0 0; min-height: 1.4em;
+      }
+      .btn small { display: block; font-size: 13px; font-weight: 600; margin-top: 3px; opacity: .85; line-height: 1.5; }
+      .btn:disabled { opacity: .45; cursor: default; }
+
+      .warning {
+        display: none;
+        border: 3px solid #c62828; border-radius: 12px;
+        background: #fff5f5; color: #8e1414;
+        font-size: 16.5px; font-weight: 700; line-height: 1.7;
+        padding: 14px 16px; margin-bottom: 16px;
+      }
+      .warning.show { display: block; }
+
+      .status {
+        font-size: 17px; font-weight: 700; text-align: center;
+        margin: 4px 0 14px; line-height: 1.6;
+      }
+      .empty-note {
+        border: 2px dashed #bbb; border-radius: 12px;
+        text-align: center; color: #555; font-size: 16px; line-height: 1.8;
+        padding: 34px 16px; margin-bottom: 22px;
+      }
+      .payload {
+        margin: 0 0 22px; font-size: 13.5px; color: #333; line-height: 1.7;
+      }
+      .payload summary { cursor: pointer; font-weight: 700; min-height: 32px; padding: 4px 0; }
+      .payload code {
+        display: block; margin-top: 6px; padding: 10px 12px;
+        background: #f5f5f5; border: 1px solid #ccc; border-radius: 8px;
+        font-family: ui-monospace, Consolas, monospace; font-size: 13px;
+        word-break: break-all; white-space: pre-wrap;
+      }
+
+      /* ---- A4横ページ（縦長A5ラベル左右2枚） ---- */
+      .page {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3.5%;
+        aspect-ratio: 297 / 210;
+        width: 100%;
+        margin: 0 auto 22px;
+        background: #fff;
+      }
+      .cutline {
+        position: absolute; top: -6px; bottom: -6px; left: 50%;
+        border-left: 2px dashed #777;
+        transform: translateX(-1px);
+        pointer-events: none;
+      }
+      .cutline::before {
+        content: "✂";
+        position: absolute; top: 2px; left: 50%;
+        transform: translateX(-50%);
+        font-size: 15px; color: #888; background: transparent; padding: 0 2px;
+      }
+      .blank {
+        border: 2px dashed #ccc;
+        display: flex; align-items: center; justify-content: center;
+        color: #b5b5b5; font-size: 15px; font-weight: 700; letter-spacing: .35em;
+        text-indent: .35em;
+      }
+
+      /* ---- ラベル本体（cqwでラベル幅に比例して拡大縮小） ---- */
+      .label {
+        container-type: inline-size;
+        position: relative;
+        border: 2px solid #000;
+        background: #fff;
+        color: #000;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 0;
+        font-weight: 700;
+      }
+      .label .top { position: relative; width: calc(100% - 6cqw); height: 13cqw; flex: none; margin-top: 2cqw; }
+      .label .musho {
+        position: absolute; left: 0; top: 0;
+        width: 13cqw; height: 13cqw;
+        border: .9cqw solid #000; border-radius: 50%;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+      }
+      .label .musho span { display: block; font-size: 4.8cqw; font-weight: 800; line-height: 1.08; }
+      .label .cross-h {
+        position: absolute; left: 19cqw; right: 2cqw; top: 4.6cqw;
+        height: 4.4cqw; background: #000;
+      }
+      .label .cross-v {
+        position: absolute; left: 51cqw; top: 0;
+        width: 5cqw; height: 13cqw; background: #000;
+      }
+      /* 実物の区分表示：黒帯（つくば作業所／行先）＋区分名＋黒地に白文字の番号範囲 */
+      .label .realblock {
+        width: calc(100% - 6cqw); flex: none;
+        margin-top: 1cqw;
+        border: .55cqw solid #000;
+        text-align: center;
+      }
+      .label .real-head {
+        background: #000; color: #fff;
+        font-size: 5.6cqw; font-weight: 800; line-height: 1.25;
+        padding: .7cqw 0; white-space: nowrap;
+      }
+      .label .real-name {
+        font-weight: 800; line-height: 1.22;
+        padding: .5cqw 0 .3cqw; white-space: nowrap; letter-spacing: .02em;
+      }
+      .label .real-name.n2, .label .real-name.n3 { font-size: 15.5cqw; }
+      .label .real-name.n4 { font-size: 14cqw; }
+      .label .real-name.n6 { font-size: 11.8cqw; }
+      .label .real-range {
+        background: #000; color: #fff;
+        height: 30cqw;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+      }
+      .label .range-line {
+        font-size: 12.8cqw; font-weight: 800; line-height: 1.18;
+        white-space: nowrap; letter-spacing: .01em;
+      }
+      .label .range-line.single { font-size: 16.5cqw; }
+      .label .range-line.small { font-size: 8.8cqw; }
+      .label .prio { font-size: 8.5cqw; font-weight: 800; line-height: 1.2; margin-top: .8cqw; white-space: nowrap; }
+      .label .qrwrap { width: 40cqw; margin-top: 1cqw; flex: none; }
+      .label .qrwrap canvas { display: block; width: 100%; height: auto; }
+      .label .num {
+        text-align: right; font-size: 4.4cqw; font-weight: 600;
+        margin-top: 1cqw; letter-spacing: .03em; line-height: 1.25;
+        font-variant-numeric: tabular-nums;
+      }
+      .label .bottom {
+        margin-top: auto;
+        align-self: stretch;
+        width: 100%;
+        border-top: 1.2cqw solid #000;
+        display: flex; align-items: stretch;
+        height: 10cqw; flex: none;
+      }
+      .label .bottom .pallet {
+        background: #000; color: #fff;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 5.2cqw; font-weight: 700; line-height: 1;
+        padding: 0 3.5cqw; white-space: nowrap;
+      }
+      .label .bottom .zip {
+        flex: 1; display: flex; align-items: center; justify-content: center;
+        font-size: 6.4cqw; font-weight: 700; line-height: 1; letter-spacing: .02em; white-space: nowrap;
+      }
+      .label .bottom .koga {
+        display: flex; align-items: center;
+        font-size: 5cqw; font-weight: 700; line-height: 1;
+        padding-right: 3cqw; white-space: nowrap;
+      }
+
+
+      /* ---- UI見直し：ステップ形式・区分ボタン ---- */
+      .banner { background: #fff; border-width: 2px; padding: 8px 12px; margin-bottom: 12px; }
+      .banner summary { font-size: 14.5px; text-align: left; }
+      .banner summary .more { display: inline; font-size: 12.5px; margin-left: 8px; }
+      .panel {
+        background: #fff; border: 2px solid #111; border-radius: 16px;
+        padding: 16px; margin-bottom: 14px;
+      }
+      .step-head {
+        display: flex; align-items: center; gap: 10px;
+        font-size: 19px; margin: 0 0 12px; text-align: left;
+      }
+      .step-num {
+        background: #111; color: #fff; width: 30px; height: 30px; flex: none;
+        border-radius: 50%; display: flex; align-items: center; justify-content: center;
+        font-size: 16px; font-weight: 800;
+      }
+      .kubun-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      @media (min-width: 720px) { .kubun-grid { grid-template-columns: repeat(3, 1fr); } }
+      .kubun-btn {
+        min-height: 60px; border: 2px solid #111; border-radius: 12px;
+        background: #fff; color: #111; font-family: inherit;
+        font-size: 18px; font-weight: 800; padding: 8px 6px;
+        cursor: pointer; touch-action: manipulation; line-height: 1.3;
+      }
+      .kubun-btn small { display: block; font-size: 12.5px; font-weight: 700; color: #555; margin-top: 2px; }
+      .kubun-btn small.prio-y { color: #c62828; }
+      .kubun-btn[aria-pressed="true"] { background: #111; color: #fff; }
+      .kubun-btn[aria-pressed="true"] small { color: #ddd; }
+      .kubun-btn[aria-pressed="true"] small.prio-y { color: #ff9e9e; }
+      .kubun-note-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
+      .prio-badge {
+        color: #fff; font-size: 14.5px; font-weight: 800;
+        border-radius: 999px; padding: 5px 14px; white-space: nowrap;
+      }
+      .prio-badge.yusen { background: #c62828; }
+      .prio-badge.hiyusen { background: #444; }
+      #kubun-note { font-size: 14.5px; color: #333; line-height: 1.6; }
+      .preview-panel { background: #d9d9d9; }
+      .preview-panel .status { font-size: 15px; margin: 0 0 10px; }
+      .actions-panel .btn { margin-top: 0; }
+      .actions-panel #btn-one { font-size: 22px; min-height: 68px; }
+      .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+      .action-grid .btn { min-height: 66px; font-size: 19px; height: 100%; }
+      .count-row { display: grid; grid-template-columns: 168px 1fr; gap: 10px; margin-top: 10px; }
+      .count-row .btn { min-height: 56px; font-size: 18px; }
+      @media (max-width: 560px) {
+        .panel { padding: 13px 12px; }
+        .count-row { grid-template-columns: 140px 1fr; }
+        .kubun-btn { font-size: 16.5px; }
+      }
+      .actions-note { font-size: 13.5px; color: #444; line-height: 1.65; margin: 12px 0 0; text-align: center; }
+      /* 2枚作成：左右の区分選択（iPhoneでも押しやすい高さ） */
+      .pair-box {
+        background: #f2f2f2; border: 2px solid #111; border-radius: 12px;
+        padding: 10px 12px 12px; margin-top: 10px;
+      }
+      .pair-title { font-size: 15.5px; font-weight: 800; margin: 0 0 8px; }
+      .pair-title small { font-size: 12.5px; font-weight: 700; color: #555; margin-left: 6px; }
+      .pair-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .pair-grid .field { margin-bottom: 0; min-width: 0; }
+      .pair-grid label { font-size: 14.5px; margin-bottom: 4px; }
+      .pair-grid select {
+        min-height: 58px; font-size: 16px; padding: 8px 6px;
+      }
+      .pdf-panel .note { text-align: left; }
+      .settings-panel .field { margin-bottom: 0; }
+      .history { background: #fff; }
+
+
+      /* ---- 初期画面に主要ボタンまで入るよう圧縮 ---- */
+      .preview-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+      .preview-head .step-head { margin: 0; }
+      .preview-head .btn-zoom { margin: 0; min-height: 38px; padding: 6px 14px; font-size: 13.5px; white-space: nowrap; }
+      .preview-panel .page { max-width: 760px; margin-left: auto; margin-right: auto; }
+      .count-row { grid-template-columns: 190px 1fr; }
+      .stepper { grid-template-columns: 46px 1fr 46px; gap: 6px; }
+      input#count {
+        padding: 8px 4px; min-width: 0;
+        -moz-appearance: textfield; appearance: textfield;
+      }
+      input#count::-webkit-outer-spin-button,
+      input#count::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+      @media (max-width: 560px) {
+        main { padding: 8px 10px 32px; }
+        .panel, .preview-panel, .pdf-panel { padding: 10px 12px; margin-bottom: 10px; }
+        .step-head { font-size: 17px; margin-bottom: 8px; }
+        .step-num { width: 26px; height: 26px; font-size: 14px; }
+        .kubun-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .kubun-btn { min-height: 54px; font-size: 14.5px; letter-spacing: -.03em; padding: 5px 2px; }
+        .kubun-btn small { display: block; margin: 2px 0 0; font-size: 11px; }
+        .kubun-note-row { margin-top: 8px; }
+        .prio-badge { font-size: 13.5px; padding: 4px 12px; }
+        #kubun-note { font-size: 13.5px; }
+        .preview-panel .status { font-size: 14px; margin-bottom: 6px; }
+        .preview-panel .page { max-width: 100%; padding: 0; }
+        .actions-panel #btn-one { min-height: 58px; font-size: 20px; }
+        .action-grid .btn { min-height: 56px; font-size: 18px; }
+        .count-row { grid-template-columns: 150px 1fr; }
+        .stepper { grid-template-columns: 42px 1fr 42px; gap: 5px; }
+        .stepper button { min-height: 52px; }
+        input#count { min-height: 52px; font-size: 18px; padding: 6px 2px; }
+        .count-row .btn { min-height: 52px; }
+      }
+
+      /* ---- 作成履歴 ---- */
+      .history { border: 2px solid #111; border-radius: 14px; padding: 16px; }
+      .history h2 { font-size: 19px; margin: 0 0 6px; }
+      .history .note { font-size: 13.5px; color: #444; line-height: 1.7; margin: 0 0 12px; }
+      .history table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+      .history th, .history td {
+        border-bottom: 1px solid #ccc; padding: 8px 6px; text-align: left;
+        vertical-align: top; line-height: 1.5;
+      }
+      .history th { border-bottom: 2px solid #111; white-space: nowrap; }
+      .history td.num { font-variant-numeric: tabular-nums; letter-spacing: .04em; white-space: nowrap; }
+      .history td.when { white-space: nowrap; }
+      .history .none { color: #666; text-align: center; padding: 18px 6px; }
+      @media (max-width: 560px) {
+        .history table { font-size: 13px; }
+        .history th, .history td { padding: 7px 4px; }
+        .history td.when { white-space: normal; }
+      }
+      .copy-msg { font-size: 14px; font-weight: 700; text-align: center; margin: 10px 0 0; min-height: 1.4em; }
+
+      /* ---- 番号を戻す確認 ---- */
+      .modal {
+        display: none; position: fixed; inset: 0; z-index: 50;
+        background: rgba(0,0,0,.55);
+        align-items: center; justify-content: center; padding: 18px;
+      }
+      .modal.show { display: flex; }
+      .modal .box {
+        background: #fff; border: 3px solid #c62828; border-radius: 14px;
+        max-width: 480px; width: 100%; padding: 20px 18px;
+      }
+      .modal .box p { font-size: 16.5px; line-height: 1.75; margin: 0 0 6px; font-weight: 700; }
+      .modal .box .nums { font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+      .modal .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+      .modal .row .btn { margin-top: 0; }
+      .modal .btn-danger { background: #c62828; border-color: #c62828; color: #fff; }
+
+      /* ---- 説明の折りたたみ・自動保存・画面下の固定PDFボタン ---- */
+      .actions-details { margin-top: 10px; text-align: left; }
+      .actions-details summary {
+        cursor: pointer; font-size: 14.5px; font-weight: 700; color: #333;
+        min-height: 44px; display: flex; align-items: center; justify-content: center;
+        padding: 6px 4px;
+      }
+      .actions-details .actions-note { margin-top: 2px; text-align: left; }
+      .actions-details ul { margin: 4px 0 0; padding-left: 1.3em; font-size: 13.5px; color: #444; line-height: 1.7; }
+      .save-note { font-size: 13.5px; color: #444; margin-top: 8px; line-height: 1.65; }
+      .save-note.warn { color: #c62828; font-weight: 700; }
+      .kubun-btn:disabled { opacity: .45; cursor: default; }
+      input:disabled { background: #eeeeee; color: #555555; }
+      body.is-busy { cursor: progress; }
+      body.has-sticky main { padding-bottom: 158px; }
+      .sticky-pdf {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+        background: rgba(255,255,255,.97);
+        border-top: 2px solid #111;
+        box-shadow: 0 -4px 18px rgba(0,0,0,.18);
+        padding: 8px 12px calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      .sticky-pdf[hidden] { display: none; }
+      .sticky-inner { max-width: 1052px; margin: 0 auto; }
+      .sticky-info {
+        font-size: 12.5px; font-weight: 700; color: #333; text-align: center;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 6px;
+      }
+      .sticky-actions { display: grid; grid-template-columns: 1.5fr 1fr; gap: 10px; }
+      .sticky-actions .btn { margin-top: 0; min-height: 56px; font-size: 18px; padding: 8px 6px; }
+      a.btn.is-disabled { opacity: .45; pointer-events: none; }
+
+      @media print {
+        @page { size: A4 landscape; margin: 5mm; }
+        body { padding: 0; }
+        main { max-width: none; padding: 0; }
+        .banner, .kubun-panel, .actions-panel, .settings-panel, .warning, .status, .empty-note,
+        .preview-head, .preview-panel h2, .btn-zoom,
+        .pdf-panel, .payload, .history, .modal, .sticky-pdf { display: none !important; }
+        .preview-panel { border: none; padding: 0; margin: 0; background: #fff; }
+        .preview-panel .page { padding: 0; border: none; box-shadow: none; max-width: none; }
+        .preview-panel .sheet-wrap + .sheet-wrap { margin-top: 0; }
+        .sheet-wrap { page-break-after: always; break-after: page; }
+        .sheet-wrap:last-child { page-break-after: auto; break-after: auto; }
+        .page {
+          width: 287mm; height: 198mm; aspect-ratio: auto;
+          margin: 0;
+        }
+        .blank { border: none; color: transparent; }
+        .cutline::before { top: 1mm; }
+        * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="panel kubun-panel" aria-label="区分の選択">
+        <h2 class="step-head"><span class="step-num">1</span>区分を選ぶ</h2>
+        <div class="kubun-grid" role="group" aria-label="区分">
+          <button type="button" class="kubun-btn" data-kubun="優先地域" data-display="優先地域" aria-pressed="true">優先地域<small class="prio-y">優先35・38〜82／91〜09</small></button>
+          <button type="button" class="kubun-btn" data-kubun="関東地域" data-display="関東地域" aria-pressed="false">関東地域<small>非優先36・19〜37</small></button>
+          <button type="button" class="kubun-btn" data-kubun="新東京10〜13" data-display="新東京 10〜13" aria-pressed="false">新東京 10〜13<small>非優先36</small></button>
+          <button type="button" class="kubun-btn" data-kubun="新東京14・15" data-display="新東京 14・15" aria-pressed="false">新東京 14・15<small>非優先36</small></button>
+          <button type="button" class="kubun-btn" data-kubun="東京北部16〜18" data-display="東京北部 16〜18" aria-pressed="false">東京北部 16〜18<small>非優先36</small></button>
+          <button type="button" class="kubun-btn" data-kubun="航空搭載地域" data-display="航空搭載地域" aria-pressed="false">航空搭載地域<small>非優先36・83〜90</small></button>
+          <button type="button" class="kubun-btn" data-kubun="30 土浦" data-display="30 土浦" aria-pressed="false">30 土浦<small>非優先36</small></button>
+        </div>
+        <div class="kubun-note-row">
+          <span class="prio-badge yusen" id="prio-badge">優先（コード35）</span>
+          <span id="kubun-note">優先地域は優先固定です</span>
+        </div>
+      </section>
+
+      <div class="warning" id="warning" role="alert"></div>
+
+      <section class="panel actions-panel" aria-label="作成">
+        <h2 class="step-head"><span class="step-num">2</span>作成してPDFにする</h2>
+        <button type="button" class="btn btn-primary" id="btn-one">
+          一枚作成
+          <small id="btn-one-sub">優先地域・優先を1枚</small>
+        </button>
+        <div class="pair-box">
+          <p class="pair-title">2枚作成の区分<small>同じ区分2枚も可・優先地域のみ優先</small></p>
+          <div class="pair-grid">
+            <div class="field">
+              <label for="pair-left">左の区分</label>
+              <select id="pair-left" aria-label="2枚作成・左の区分">
+              <option value="優先地域" selected>優先地域</option>
+              <option value="関東地域">関東地域</option>
+              <option value="新東京10〜13">新東京 10〜13</option>
+              <option value="新東京14・15">新東京 14・15</option>
+              <option value="東京北部16〜18">東京北部 16〜18</option>
+              <option value="航空搭載地域">航空搭載地域</option>
+              <option value="30 土浦">30 土浦</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pair-right">右の区分</label>
+              <select id="pair-right" aria-label="2枚作成・右の区分">
+              <option value="優先地域">優先地域</option>
+              <option value="関東地域" selected>関東地域</option>
+              <option value="新東京10〜13">新東京 10〜13</option>
+              <option value="新東京14・15">新東京 14・15</option>
+              <option value="東京北部16〜18">東京北部 16〜18</option>
+              <option value="航空搭載地域">航空搭載地域</option>
+              <option value="30 土浦">30 土浦</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="action-grid">
+          <button type="button" class="btn" id="btn-basic2">
+            2枚作成
+            <small id="btn-basic2-sub">優先地域＋関東地域をA4横1枚に</small>
+          </button>
+          <button type="button" class="btn" id="btn-six">
+            一括作成
+            <small>いつもの6枚（6区分を1枚ずつ）</small>
+          </button>
+        </div>
+        <div class="count-row">
+          <div class="stepper">
+            <button type="button" id="minus" aria-label="枚数を減らす">−</button>
+            <input type="number" id="count" value="2" min="1" max="50" inputmode="numeric" aria-label="枚数（1〜50）" />
+            <button type="button" id="plus" aria-label="枚数を増やす">＋</button>
+          </div>
+          <button type="button" class="btn" id="btn-many">枚数指定で作成</button>
+        </div>
+        <details class="actions-details">
+          <summary>作成のしかた・番号について（タップで開く）</summary>
+          <p class="actions-note">作成すると番号が連番で進み（優先は2605〜、非優先は2610〜の別系列）、作ったラベルは③プレビューに表示されます。PDFは画面下の固定ボタンから保存できます。次の番号と履歴はこのブラウザに自動保存され、同じブラウザで開き直すと続きから再開できます。</p>
+          <ul>
+            <li>2枚作成：上の左右の区分（同じ区分2枚も可）をA4横1枚に並べます。</li>
+            <li>枚数指定：選んだ区分を指定枚数（1〜50枚）作ります。</li>
+            <li>一括作成（いつもの6枚）：優先地域・優先、関東地域、新東京10〜13、新東京14・15、東京北部16〜18、航空搭載地域（優先地域以外は非優先）。</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="preview-panel" id="preview-panel" aria-label="ラベルプレビュー">
+        <div class="preview-head">
+          <h2 class="step-head"><span class="step-num">3</span>プレビュー</h2>
+          <button type="button" class="btn-zoom" id="btn-zoom">大きく表示</button>
+        </div>
+        <p class="status" id="status" role="status">まだラベルは作成していません。</p>
+        <div id="preview">
+          <div class="empty-note">ここにラベルが表示されます。</div>
+        </div>
+      </section>
+
+      <section class="pdf-panel" id="pdf-panel" aria-label="A4横PDF" hidden>
+        <p class="note" id="pdf-note">作成したラベルをA4横（297×210mm）のPDFにします。
+          PDFを作っても番号は進みません。同じPDFを何回保存しても大丈夫です。</p>
+        <button type="button" class="btn btn-pdf" id="btn-pdf" disabled>A4横PDFを作成</button>
+        <div class="pdf-result" id="pdf-result" hidden>
+          <div class="pdf-actions">
+            <button type="button" class="btn btn-share" id="btn-share">PDFを保存・共有</button>
+            <a class="btn" id="pdf-open" href="#" target="_blank" rel="noopener">PDFを開く／ダウンロード</a>
+          </div>
+          <p class="note">iPhoneでは「PDFを保存・共有」から「ファイルに保存」や印刷が選べます。
+            うまくいかないときは、下の画像を長押しして保存してください。</p>
+          <div id="pdf-imgs"></div>
+        </div>
+        <p class="pdf-msg" id="pdf-msg" role="status"></p>
+      </section>
+
+      <details class="banner">
+        <summary>使用前に確認<span class="more">注意事項を見る（タップ）</span></summary>
+        <ul>
+          <li>会社のルールで外部サイトの利用が認められる場合のみ使用してください。</li>
+          <li>入力した番号や作成したラベルのデータは<b>このブラウザの中だけで処理</b>し、外部へ送信しません。QRも端末内で生成します。次の番号と作成履歴（直近500件）は<b>このブラウザに自動保存</b>されます。</li>
+          <li>QRは実物と同じ形です。日本語は<b>Shift_JIS</b>で入り、番号は<b>優先が2605＋7桁、非優先が2610＋7桁</b>の別系列で連番になります。サンプル（優先26050009999／非優先26100019999）は読み取り端末で受け付けられたため、開始番号はその次の番号に設定してあります。</li>
+          <li>QRは全区分共通で、違いは<b>優先（コード35）か非優先（コード36）かだけ</b>です。優先地域のみ優先、それ以外は全て非優先です。区分表示は実物どおり、黒帯・区分名・黒地の番号範囲で印字されます。</li>
+          <li>同じブラウザで開き直せば続きの番号から再開できます。ただし<b>別の端末・別のブラウザ・プライベートモードでは引き継がれず</b>、ブラウザのサイトデータを消すと初期番号に戻ります。Excel版とは台帳が別なので、両方で作ると番号が重なる恐れがあります。履歴のコピーを控えとして残してください。</li>
+        </ul>
+      </details>
+
+      <section class="panel settings-panel" aria-label="開始番号">
+        <div class="row2">
+          <div class="field">
+            <label for="start-prio">優先の開始番号（次の番号・2605＋7桁）</label>
+            <input type="text" class="start-input" id="start-prio" value="26050010000" maxlength="11"
+                   inputmode="numeric" autocomplete="off" spellcheck="false" />
+            <div class="note">優先地域を作るときに使います。</div>
+          </div>
+          <div class="field">
+            <label for="start-non">非優先の開始番号（次の番号・2610＋7桁）</label>
+            <input type="text" class="start-input" id="start-non" value="26100020000" maxlength="11"
+                   inputmode="numeric" autocomplete="off" spellcheck="false" />
+            <div class="note">優先地域以外の区分を作るときに使います。</div>
+          </div>
+        </div>
+        <div class="save-note" id="save-note">優先と非優先は別々に連番が進みます。次の番号と履歴はこのブラウザに自動保存されます。番号を戻すときは確認が出ます（重複防止）。</div>
+      </section>
+
+      <details class="payload" id="payload-box" hidden>
+        <summary>QRの中身を確認</summary>
+        <code id="payload-text"></code>
+      </details>
+
+      <section class="history" aria-label="作成履歴">
+        <h2>作成履歴</h2>
+        <p class="note">
+          履歴（直近500件）と次の番号はこのブラウザに自動保存され、同じブラウザで開き直すと続きから再開できます。
+          別の端末へ移るときや控えには、下のボタンでコピーして保存してください。
+        </p>
+        <table>
+          <thead>
+            <tr><th>日時</th><th>番号</th><th>区分</th><th>優先区分</th></tr>
+          </thead>
+          <tbody id="history-body">
+            <tr><td class="none" colspan="4">まだ作成していません</td></tr>
+          </tbody>
+        </table>
+        <button type="button" class="btn" id="btn-copy">履歴をコピー</button>
+        <p class="copy-msg" id="copy-msg" role="status"></p>
+      </section>
+    </main>
+
+    <div class="sticky-pdf" id="sticky-pdf" hidden>
+      <div class="sticky-inner">
+        <div class="sticky-info" id="sticky-info"></div>
+        <div class="sticky-actions">
+          <button type="button" class="btn btn-primary" id="sticky-share" disabled>PDF作成中…</button>
+          <a class="btn is-disabled" id="sticky-open" href="#" target="_blank" rel="noopener" aria-disabled="true">PDFを開く</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-text">
+      <div class="box">
+        <p id="modal-text"></p>
+        <div class="row">
+          <button type="button" class="btn" id="modal-cancel">やめる</button>
+          <button type="button" class="btn btn-danger" id="modal-ok">番号を戻す</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /* QR生成ライブラリ qrcode-generator (Kazuhiko Arase, MIT) を埋め込み。
+         外部API・通信なしで端末内だけで生成します。 */
+      var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}((function(){return qrcode}));
+    </script>
+    <script>
+      (function () {
+        "use strict";
+        /* 実物QRの日本語はShift_JISバイト列。QR文字列に現れる日本語は
+           「つく作業」「つくば作業所」だけなので、その文字のShift_JISコードを
+           直接バイト列として渡す（UTF-8にはしない）。 */
+        var SJIS_BYTES = {
+          "つ": [0x82, 0xC2],
+          "く": [0x82, 0xAD],
+          "作": [0x8D, 0xEC],
+          "業": [0x8B, 0xC6],
+          "ば": [0x82, 0xCE],
+          "所": [0x8F, 0x8A]
+        };
+        qrcode.stringToBytes = function (text) {
+          var bytes = [];
+          for (var i = 0; i < text.length; i++) {
+            var ch = text.charAt(i);
+            var code = text.charCodeAt(i);
+            if (code < 128) {
+              bytes.push(code);
+            } else if (SJIS_BYTES[ch]) {
+              bytes.push(SJIS_BYTES[ch][0], SJIS_BYTES[ch][1]);
+            } else {
+              throw new Error("Shift_JIS変換表にない文字です: " + ch);
+            }
+          }
+          return bytes;
+        };
+
+        var kubunBtns = document.querySelectorAll(".kubun-btn");
+        var kubunNote = document.getElementById("kubun-note");
+        var prioBadge = document.getElementById("prio-badge");
+        var btnOneSub = document.getElementById("btn-one-sub");
+        var pairLeft = document.getElementById("pair-left");
+        var pairRight = document.getElementById("pair-right");
+        var btnBasic2Sub = document.getElementById("btn-basic2-sub");
+        var countInput = document.getElementById("count");
+        var startInputs = {
+          "優先": document.getElementById("start-prio"),
+          "非優先": document.getElementById("start-non")
+        };
+        var preview = document.getElementById("preview");
+        var previewPanel = document.getElementById("preview-panel");
+        var btnZoom = document.getElementById("btn-zoom");
+        var statusEl = document.getElementById("status");
+        var warningEl = document.getElementById("warning");
+        var historyBody = document.getElementById("history-body");
+        var copyMsg = document.getElementById("copy-msg");
+        var payloadBox = document.getElementById("payload-box");
+        var payloadText = document.getElementById("payload-text");
+        var modal = document.getElementById("modal");
+        var modalText = document.getElementById("modal-text");
+        var pdfPanel = document.getElementById("pdf-panel");
+        var pdfBtn = document.getElementById("btn-pdf");
+        var pdfResult = document.getElementById("pdf-result");
+        var pdfMsg = document.getElementById("pdf-msg");
+        var pdfOpen = document.getElementById("pdf-open");
+        var shareBtn = document.getElementById("btn-share");
+        var pdfImgs = document.getElementById("pdf-imgs");
+        var saveNote = document.getElementById("save-note");
+        var stickyPdf = document.getElementById("sticky-pdf");
+        var stickyInfo = document.getElementById("sticky-info");
+        var stickyShare = document.getElementById("sticky-share");
+        var stickyOpen = document.getElementById("sticky-open");
+        var btnOne = document.getElementById("btn-one");
+        var btnBasic2 = document.getElementById("btn-basic2");
+        var btnSix = document.getElementById("btn-six");
+        var btnMany = document.getElementById("btn-many");
+
+        /* 番号は実物どおり別系列：優先2605+7桁 / 非優先2610+7桁。
+           初期値は読み取り確認済みサンプル（26050009999 / 26100019999）の次。 */
+        var NUM_PREFIX = { "優先": "2605", "非優先": "2610" };
+        var MAX_NUM = { "優先": 26059999999, "非優先": 26109999999 };
+        var nextNumbers = { "優先": 26050010000, "非優先": 26100020000 };
+        var history = [];               /* {when, number, kubun, prio} */
+        var hasLabels = false;
+        var lastItems = [];             /* 直近に作成したラベル（PDFの対象。番号は作成時に確定） */
+        var pdfBlob = null;
+        var pdfUrl = null;
+        var pdfFileName = "";
+        var pdfBusy = false;
+        var pdfFailed = false;
+        var creationBusy = false;       /* 作成〜PDF生成中は作成ボタンを止める（誤タップ防止） */
+        var storageAvailable = true;
+        var lastSavedAt = 0;
+        var previewMode = true;         /* 作成前は設定に合わせたQRをプレビュー表示 */
+        var previewKind = "single";     /* single=①の区分 / pair=2枚作成の左右 */
+        var pendingRollback = null;     /* {value, after} */
+
+        var SIX = [
+          { kubun: "優先地域", display: "優先地域", prio: "優先" },
+          { kubun: "関東地域", display: "関東地域", prio: "非優先" },
+          { kubun: "新東京10〜13", display: "新東京 10〜13", prio: "非優先" },
+          { kubun: "新東京14・15", display: "新東京 14・15", prio: "非優先" },
+          { kubun: "東京北部16〜18", display: "東京北部 16〜18", prio: "非優先" },
+          { kubun: "航空搭載地域", display: "航空搭載地域", prio: "非優先" }
+        ];
+
+        /* 実物の区分表示（写真どおり）。head=黒帯、name=区分名、ranges=黒地に白文字 */
+        var REAL = {
+          "優先地域":     { head: "つくば作業所", name: "優先地域",     ranges: ["38〜82", "91〜09"] },
+          "航空搭載地域": { head: "つくば作業所", name: "航空搭載地域", ranges: ["83〜90", "100-14,15,16"] },
+          "関東地域":     { head: "つくば作業所", name: "関東地域",     ranges: ["19〜37"] },
+          "新東京10〜13": { head: "行先",         name: "新東京",       ranges: ["10〜13"] },
+          "新東京14・15": { head: "行先",         name: "新東京",       ranges: ["14・15"] },
+          "東京北部16〜18": { head: "行先",       name: "東京北部",     ranges: ["16〜18"] },
+          "30 土浦":      { head: "行先",         name: "土浦",         ranges: ["30"] }
+        };
+        function realSpec(item) {
+          return REAL[item.kubun] || { head: "つくば作業所", name: item.display || item.kubun, ranges: [] };
+        }
+
+        function fmtNum(n) {
+          var s = String(n);
+          while (s.length < 11) s = "0" + s;
+          return s;
+        }
+        function pad2(n) { return (n < 10 ? "0" : "") + n; }
+        function nowText(d) {
+          return d.getFullYear() + "/" + pad2(d.getMonth() + 1) + "/" + pad2(d.getDate()) +
+            " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
+        }
+
+        /* 実物のQR文字列。優先=35 / 非優先=36 */
+        function qrPayload(prio, numStr) {
+          var code = prio === "優先" ? "35" : "36";
+          return "FAA:01,04," + code + ",305081600101,3050816,,つく作業,つくば作業所," +
+            "306879900101,,,30,,," + numStr + ";";
+        }
+
+        function showWarning(msg) {
+          warningEl.textContent = msg;
+          warningEl.classList.add("show");
+          warningEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        function clearWarning() {
+          warningEl.textContent = "";
+          warningEl.classList.remove("show");
+        }
+        function updateNext() {
+          startInputs["優先"].value = fmtNum(nextNumbers["優先"]);
+          startInputs["非優先"].value = fmtNum(nextNumbers["非優先"]);
+        }
+
+        /* 次の番号と履歴をこのブラウザに自動保存し、開き直したら続きから再開する。
+           保存できない環境（プライベートモード等）では従来どおりその場限りで動く。 */
+        var STORAGE_KEY = "sashitate-menko-v1";
+        var HISTORY_MAX = 500;
+        function validStoredNext(prio, value) {
+          return typeof value === "number" && isFinite(value) &&
+            Math.floor(value) === value &&
+            String(value).indexOf(NUM_PREFIX[prio]) === 0 &&
+            value <= MAX_NUM[prio] + 1;
+        }
+        function sanitizeHistory(arr) {
+          if (!arr || typeof arr.length !== "number") return [];
+          var out = [];
+          for (var i = 0; i < arr.length; i++) {
+            var h = arr[i];
+            if (!h || typeof h.number !== "string" || !/^\d{11}$/.test(h.number)) continue;
+            var prio = h.number.indexOf(NUM_PREFIX["優先"]) === 0 ? "優先" :
+              h.number.indexOf(NUM_PREFIX["非優先"]) === 0 ? "非優先" : null;
+            if (!prio) continue;
+            out.push({
+              when: typeof h.when === "string" ? h.when.slice(0, 30) : "",
+              number: h.number,
+              kubun: typeof h.kubun === "string" ? h.kubun.slice(0, 50) : "",
+              prio: prio
+            });
+          }
+          return out.slice(-HISTORY_MAX);
+        }
+        function readStoredState() {
+          try {
+            var raw = window.localStorage.getItem(STORAGE_KEY);
+            if (!raw) return null;
+            var data = JSON.parse(raw);
+            if (!data || !data.nextNumbers) return null;
+            var next = {};
+            var prios = ["優先", "非優先"];
+            for (var i = 0; i < prios.length; i++) {
+              if (!validStoredNext(prios[i], data.nextNumbers[prios[i]])) return null;
+              next[prios[i]] = data.nextNumbers[prios[i]];
+            }
+            return {
+              nextNumbers: next,
+              history: sanitizeHistory(data.history),
+              savedAt: typeof data.savedAt === "number" ? data.savedAt : 0
+            };
+          } catch (e) {
+            storageAvailable = false;
+            return null;
+          }
+        }
+        function updateSaveNote() {
+          if (!storageAvailable) {
+            saveNote.textContent = "⚠ このブラウザでは自動保存できません。閉じる前に履歴をコピーし、" +
+              "次回の開始番号（優先 " + fmtNum(nextNumbers["優先"]) + "・非優先 " +
+              fmtNum(nextNumbers["非優先"]) + "）を控えてください。";
+            saveNote.className = "save-note warn";
+            return;
+          }
+          saveNote.className = "save-note";
+          saveNote.textContent = history.length ?
+            "このブラウザに自動保存済み（履歴" + history.length + "件）。同じブラウザで開き直すと、優先 " +
+              fmtNum(nextNumbers["優先"]) + "・非優先 " + fmtNum(nextNumbers["非優先"]) +
+              " の続きから再開します。番号を戻すときは確認が出ます（重複防止）。" :
+            "次の番号と履歴はこのブラウザに自動保存されます。同じブラウザで開き直すと続きから再開できます。" +
+              "番号を戻すときは確認が出ます（重複防止）。";
+        }
+        function saveState() {
+          try {
+            var savedAt = Date.now();
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+              v: 1,
+              nextNumbers: nextNumbers,
+              history: history.slice(-HISTORY_MAX),
+              savedAt: savedAt
+            }));
+            lastSavedAt = savedAt;
+            storageAvailable = true;
+          } catch (e) {
+            storageAvailable = false;
+          }
+          updateSaveNote();
+          return storageAvailable;
+        }
+        function loadState() {
+          var stored = readStoredState();
+          if (!stored) { updateSaveNote(); return; }
+          nextNumbers = stored.nextNumbers;
+          history = stored.history;
+          lastSavedAt = stored.savedAt;
+          updateSaveNote();
+        }
+        /* 別のタブで作成されていたら、その続きを取り込む（同じ番号の二重発行防止） */
+        function syncFromStorage() {
+          var stored = readStoredState();
+          if (!stored || stored.savedAt <= lastSavedAt) return false;
+          nextNumbers = stored.nextNumbers;
+          history = stored.history;
+          lastSavedAt = stored.savedAt;
+          updateNext();
+          renderHistory();
+          updateSaveNote();
+          if (previewMode) renderPreview();
+          return true;
+        }
+        window.addEventListener("storage", function (e) {
+          if (e.key === STORAGE_KEY && !creationBusy) syncFromStorage();
+        });
+        /* 作成した番号を系列ごとにまとめる（例：優先 26050010000／非優先 26100020000〜26100020004） */
+        function summarizeNumbers(items) {
+          var order = [];
+          var byPrio = {};
+          items.forEach(function (it) {
+            if (!byPrio[it.prio]) { byPrio[it.prio] = []; order.push(it.prio); }
+            byPrio[it.prio].push(it.number);
+          });
+          return order.map(function (prio) {
+            var nums = byPrio[prio];
+            return prio + " " + nums[0] + (nums.length > 1 ? "〜" + nums[nums.length - 1] : "");
+          }).join("／");
+        }
+
+        function makeQr(text) {
+          for (var type = 0; type <= 40; type++) {
+            try {
+              var qr = qrcode(type, "M");
+              qr.addData(text);
+              qr.make();
+              return qr;
+            } catch (e) { /* 次の型番で試す */ }
+          }
+          return null;
+        }
+
+        function drawQr(canvas, text) {
+          var qr = makeQr(text);
+          var count = qr ? qr.getModuleCount() : 41;
+          var quiet = 4;
+          var cell = 16;
+          var size = (count + quiet * 2) * cell;
+          canvas.width = size;
+          canvas.height = size;
+          var ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, size, size);
+          if (!qr) return;
+          ctx.fillStyle = "#000000";
+          for (var r = 0; r < count; r++) {
+            for (var c = 0; c < count; c++) {
+              if (qr.isDark(r, c)) {
+                ctx.fillRect((c + quiet) * cell, (r + quiet) * cell, cell, cell);
+              }
+            }
+          }
+        }
+
+        function makeLabel(item) {
+          var el = document.createElement("div");
+          el.className = "label";
+          var spec = realSpec(item);
+          var rangeHtml = spec.ranges.map(function (r) {
+            var cls = "range-line" +
+              (spec.ranges.length === 1 ? " single" : "") +
+              (r.length > 7 ? " small" : "");
+            return '<div class="' + cls + '">' + r + "</div>";
+          }).join("");
+          el.innerHTML =
+            '<div class="top"><div class="musho"><span>無</span><span>証</span></div>' +
+            '<div class="cross-h"></div><div class="cross-v"></div></div>' +
+            '<div class="realblock"><div class="real-head"></div>' +
+            '<div class="real-name n' + spec.name.length + '"></div>' +
+            '<div class="real-range">' + rangeHtml + "</div></div>" +
+            '<div class="prio"></div>' +
+            '<div class="qrwrap"><canvas role="img" aria-label="QRコード"></canvas>' +
+            '<div class="num"></div></div>' +
+            '<div class="bottom"><div class="pallet">パレット</div>' +
+            '<div class="zip">306-8799</div><div class="koga">古河局</div></div>';
+          el.querySelector(".real-head").textContent = spec.head;
+          el.querySelector(".real-name").textContent = spec.name;
+          el.querySelector(".prio").textContent = item.prio;
+          el.querySelector(".num").textContent = item.number;
+          drawQr(el.querySelector("canvas"), qrPayload(item.prio, item.number));
+          return el;
+        }
+
+        /* 作成後・作成前とも、ラベルを左右2枚ずつ並べて表示する。
+           1枚だけのときは左にラベル、右は空白、中央に切り取り線。 */
+        function renderLabels(items, isPreview) {
+          preview.innerHTML = "";
+          var pages = Math.ceil(items.length / 2);
+          for (var p = 0; p < pages; p++) {
+            var left = items[p * 2];
+            var right = items[p * 2 + 1] || null;
+            var wrap = document.createElement("div");
+            wrap.className = "sheet-wrap";
+            var page = document.createElement("div");
+            page.className = "page";
+            page.setAttribute("aria-label",
+              "A4横" + (p + 1) + "ページ目。左に" + (left.display || left.kubun) +
+              "のラベル、右は" + (right ? (right.display || right.kubun) + "のラベル" : "空白") +
+              "。中央が切り取り線です");
+            page.appendChild(makeLabel(left));
+            if (right) {
+              page.appendChild(makeLabel(right));
+            } else {
+              var blank = document.createElement("div");
+              blank.className = "blank";
+              blank.setAttribute("aria-hidden", "true");
+              blank.textContent = "空白";
+              page.appendChild(blank);
+            }
+            var cut = document.createElement("div");
+            cut.className = "cutline";
+            cut.setAttribute("aria-hidden", "true");
+            page.appendChild(cut);
+            wrap.appendChild(page);
+            preview.appendChild(wrap);
+          }
+          hasLabels = !isPreview && items.length > 0;
+        }
+
+        /* 作成したら拡大表示を解除して、通常のプレビューに戻す */
+        function showA4Preview() {
+          previewPanel.classList.remove("zoom");
+          btnZoom.textContent = "大きく表示";
+        }
+
+        function renderHistory() {
+          historyBody.innerHTML = "";
+          if (!history.length) {
+            var tr = document.createElement("tr");
+            var td = document.createElement("td");
+            td.className = "none";
+            td.colSpan = 4;
+            td.textContent = "まだ作成していません";
+            tr.appendChild(td);
+            historyBody.appendChild(tr);
+            return;
+          }
+          if (history.length > 50) {
+            var noteTr = document.createElement("tr");
+            var noteTd = document.createElement("td");
+            noteTd.className = "none";
+            noteTd.colSpan = 4;
+            noteTd.textContent = "直近50件を表示しています（保存は" + history.length + "件・コピーは全件）";
+            noteTr.appendChild(noteTd);
+            historyBody.appendChild(noteTr);
+          }
+          history.slice(-50).forEach(function (h) {
+            var tr = document.createElement("tr");
+            [h.when, h.number, h.kubun, h.prio].forEach(function (v, i) {
+              var td = document.createElement("td");
+              if (i === 0) td.className = "when";
+              if (i === 1) td.className = "num";
+              td.textContent = v;
+              tr.appendChild(td);
+            });
+            historyBody.appendChild(tr);
+          });
+        }
+
+        /* 優先地域は優先のみ、それ以外の区分は非優先のみ（固定表示）。
+           QRは全区分共通で、違いは優先35／非優先36だけ。 */
+        var current = { kubun: "優先地域", display: "優先地域" };
+        function forcedPrio(kubun) {
+          return kubun === "優先地域" ? "優先" : "非優先";
+        }
+        function selected() {
+          return {
+            kubun: current.kubun,
+            display: current.display,
+            prio: forcedPrio(current.kubun)
+          };
+        }
+        var DISPLAY = {
+          "優先地域": "優先地域", "関東地域": "関東地域",
+          "新東京10〜13": "新東京 10〜13", "新東京14・15": "新東京 14・15",
+          "東京北部16〜18": "東京北部 16〜18", "航空搭載地域": "航空搭載地域",
+          "30 土浦": "30 土浦"
+        };
+        function pairSpec(sel) {
+          var kubun = sel.value;
+          return { kubun: kubun, display: DISPLAY[kubun] || kubun, prio: forcedPrio(kubun) };
+        }
+        function pairSpecs() { return [pairSpec(pairLeft), pairSpec(pairRight)]; }
+        function syncPairUI() {
+          var specs = pairSpecs();
+          btnBasic2Sub.textContent = specs[0].display + "＋" + specs[1].display + "をA4横1枚に";
+        }
+        function syncKubunUI() {
+          var s = selected();
+          kubunBtns.forEach(function (btn) {
+            btn.setAttribute("aria-pressed",
+              btn.getAttribute("data-kubun") === s.kubun ? "true" : "false");
+          });
+          prioBadge.textContent = s.prio + "（コード" + (s.prio === "優先" ? "35" : "36") +
+            "・番号" + NUM_PREFIX[s.prio] + "〜）";
+          prioBadge.className = "prio-badge " + (s.prio === "優先" ? "yusen" : "hiyusen");
+          kubunNote.textContent = s.kubun + "は" + s.prio + "固定です";
+          btnOneSub.textContent = s.display + "・" + s.prio + "を1枚";
+        }
+
+        function clampedCount() {
+          var n = parseInt(countInput.value, 10);
+          if (isNaN(n)) n = 1;
+          if (n < 1) n = 1;
+          if (n > 50) n = 50;
+          countInput.value = n;
+          return n;
+        }
+
+        /* 作成〜PDF生成の間は作成まわりの操作を止める（連打で番号だけ進む誤タップ防止） */
+        var busyControls = [btnOne, btnBasic2, btnSix, btnMany, countInput,
+          pairLeft, pairRight, startInputs["優先"], startInputs["非優先"],
+          document.getElementById("minus"), document.getElementById("plus")];
+        kubunBtns.forEach(function (btn) { busyControls.push(btn); });
+        function updatePdfControls() {
+          pdfBtn.disabled = pdfBusy || creationBusy || !hasLabels;
+          shareBtn.disabled = pdfBusy || creationBusy || !pdfBlob;
+          stickyShare.disabled = pdfBusy || creationBusy || (!pdfBlob && !pdfFailed);
+          var openReady = !!pdfBlob && !pdfBusy && !creationBusy;
+          stickyOpen.classList.toggle("is-disabled", !openReady);
+          stickyOpen.setAttribute("aria-disabled", openReady ? "false" : "true");
+        }
+        function setCreationBusy(busy) {
+          creationBusy = busy;
+          busyControls.forEach(function (el) { el.disabled = busy; });
+          document.body.classList.toggle("is-busy", busy);
+          updatePdfControls();
+        }
+        function showSticky(info, shareText) {
+          stickyPdf.hidden = false;
+          document.body.classList.add("has-sticky");
+          stickyInfo.textContent = info;
+          stickyShare.textContent = shareText;
+          updatePdfControls();
+        }
+        function stickySummary() {
+          return "作成済み " + lastItems.length + "枚（" + summarizeNumbers(lastItems) + "）";
+        }
+
+        /* 作成前プレビュー：選んだ区分のラベルを1枚表示する（全区分QR表示）。
+           番号はまだ使わず、履歴にも入れない。作成したら以後は作成済みラベルを固定表示し、
+           別の区分を選ぶとその区分のプレビューに切り替わる。 */
+        function renderPairPreview() {
+          var specs = pairSpecs();
+          var counters = {};
+          for (var i = 0; i < specs.length; i++) {
+            var prio = specs[i].prio;
+            if (counters[prio] == null) {
+              var raw = startInputs[prio].value.replace(/[\s-]/g, "");
+              if (!/^\d{11}$/.test(raw) || raw.indexOf(NUM_PREFIX[prio]) !== 0) return;
+              counters[prio] = parseInt(raw, 10);
+            }
+          }
+          var items = specs.map(function (sp) {
+            return { kubun: sp.kubun, display: sp.display, prio: sp.prio,
+                     number: fmtNum(counters[sp.prio]++) };
+          });
+          renderLabels(items, true);
+          payloadText.textContent = items.map(function (it) {
+            return qrPayload(it.prio, it.number);
+          }).join("\n");
+          payloadBox.hidden = false;
+          statusEl.textContent = "2枚作成のプレビュー：左 " + items[0].display + "・" +
+            items[0].prio + "／" + items[0].number + "、右 " + items[1].display + "・" +
+            items[1].prio + "／" + items[1].number + "（作成前）";
+        }
+        function renderPreview() {
+          if (!previewMode) return;
+          if (previewKind === "pair") { renderPairPreview(); return; }
+          var s = selected();
+          var raw = startInputs[s.prio].value.replace(/[\s-]/g, "");
+          if (!/^\d{11}$/.test(raw) || raw.indexOf(NUM_PREFIX[s.prio]) !== 0) return;
+          renderLabels([{ kubun: s.kubun, display: s.display, prio: s.prio, number: raw }], true);
+          payloadText.textContent = qrPayload(s.prio, raw);
+          payloadBox.hidden = false;
+          statusEl.textContent = s.display + "・" + s.prio + "／" + raw + "（作成前）";
+        }
+
+        /* 開始番号（優先・非優先の両系列）の入力を確定する。
+           どちらかを戻す場合は確認を出してから after() を実行 */
+        function resolveStart(after, onAbort) {
+          var values = {};
+          var prios = ["優先", "非優先"];
+          for (var i = 0; i < prios.length; i++) {
+            var prio = prios[i];
+            var input = startInputs[prio];
+            var raw = input.value.replace(/[\s-]/g, "");
+            if (!/^\d{11}$/.test(raw) || raw.indexOf(NUM_PREFIX[prio]) !== 0) {
+              showWarning(prio + "の開始番号は「" + NUM_PREFIX[prio] +
+                "」で始まる11桁の数字で入力してください（今の入力：「" +
+                input.value + "」）。作成していません。");
+              input.focus();
+              if (onAbort) onAbort();
+              return;
+            }
+            values[prio] = parseInt(raw, 10);
+          }
+          var rolledBack = prios.filter(function (p) { return values[p] < nextNumbers[p]; });
+          if (rolledBack.length) {
+            pendingRollback = { values: values, after: after || null, onAbort: onAbort || null };
+            modalText.innerHTML = rolledBack.map(function (p) {
+              return p + "の開始番号を <span class=\"nums\">" + fmtNum(nextNumbers[p]) +
+                "</span> から <span class=\"nums\">" + fmtNum(values[p]) + "</span> に戻します。";
+            }).join("<br />") +
+              "<br />すでに使った番号と重なる恐れがあります。本当に戻しますか？";
+            modal.classList.add("show");
+            document.getElementById("modal-cancel").focus();
+            return;
+          }
+          nextNumbers = values;
+          updateNext();
+          saveState();
+          if (after) after();
+        }
+
+        function doGenerate(specs, label, opts) {
+          if (creationBusy) return;
+          syncFromStorage();
+          setCreationBusy(true);
+          resolveStart(function () {
+            var n = specs.length;
+            var needed = { "優先": 0, "非優先": 0 };
+            specs.forEach(function (s) { needed[s.prio]++; });
+            var over = ["優先", "非優先"].filter(function (p) {
+              return needed[p] > 0 && nextNumbers[p] + needed[p] - 1 > MAX_NUM[p];
+            });
+            if (over.length) {
+              setCreationBusy(false);
+              showWarning(over.join("・") +
+                "の番号が系列の上限（" + over.map(function (p) { return fmtNum(MAX_NUM[p]); }).join("・") +
+                "）を超えてしまいます。開始番号を見直してください。作成していません。");
+              return;
+            }
+            clearWarning();
+            var when = nowText(new Date());
+            var counters = { "優先": nextNumbers["優先"], "非優先": nextNumbers["非優先"] };
+            var items = specs.map(function (s) {
+              var number = fmtNum(counters[s.prio]++);
+              return {
+                kubun: s.kubun, display: s.display, prio: s.prio,
+                number: number
+              };
+            });
+            previewMode = false;
+            lastItems = items;
+            invalidatePdf();
+            showA4Preview();
+            renderLabels(items);
+            pdfPanel.hidden = false;
+            pdfBtn.disabled = false;
+            items.forEach(function (it) {
+              history.push({
+                when: when, number: it.number,
+                kubun: it.display || it.kubun, prio: it.prio
+              });
+            });
+            if (history.length > HISTORY_MAX) history = history.slice(-HISTORY_MAX);
+            renderHistory();
+            var last = items[items.length - 1].number;
+            nextNumbers = counters;
+            updateNext();
+            saveState();
+            payloadText.textContent = qrPayload(items[items.length - 1].prio, last);
+            payloadBox.hidden = false;
+            statusEl.textContent = "作成しました：" + label + " " + n + "枚（" +
+              summarizeNumbers(items) + "）。次の番号 優先 " + fmtNum(nextNumbers["優先"]) +
+              "・非優先 " + fmtNum(nextNumbers["非優先"]) + "。";
+            if (opts && opts.autoPdf) {
+              generatePdf(true);
+            } else {
+              setCreationBusy(false);
+              previewPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          }, function () {
+            setCreationBusy(false);
+          });
+        }
+
+        kubunBtns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var kubun = btn.getAttribute("data-kubun");
+            if (kubun === current.kubun) return;
+            current = { kubun: kubun, display: btn.getAttribute("data-display") || kubun };
+            syncKubunUI();
+            clearWarning();
+            previewMode = true;
+            previewKind = "single";
+            renderPreview();
+          });
+        });
+
+        ["優先", "非優先"].forEach(function (prio) {
+          var input = startInputs[prio];
+          input.addEventListener("input", renderPreview);
+          input.addEventListener("change", function () {
+            /* 作成ボタン経由でなくても、戻す操作には確認を出す */
+            if (modal.classList.contains("show")) return;
+            var raw = input.value.replace(/[\s-]/g, "");
+            if (/^\d{11}$/.test(raw) && parseInt(raw, 10) === nextNumbers[prio]) {
+              updateNext();
+              return;
+            }
+            resolveStart(function () {
+              clearWarning();
+              statusEl.textContent = "開始番号を設定しました（優先 " +
+                fmtNum(nextNumbers["優先"]) + "・非優先 " + fmtNum(nextNumbers["非優先"]) + "）。";
+              renderPreview();
+            });
+          });
+        });
+
+        document.getElementById("modal-cancel").addEventListener("click", function () {
+          modal.classList.remove("show");
+          var onAbort = pendingRollback && pendingRollback.onAbort;
+          pendingRollback = null;
+          updateNext();
+          renderPreview();
+          if (!previewMode) {
+            statusEl.textContent = "番号は戻しませんでした。次の番号は優先 " +
+              fmtNum(nextNumbers["優先"]) + "・非優先 " + fmtNum(nextNumbers["非優先"]) + " です。";
+          }
+          if (onAbort) onAbort();
+        });
+        document.getElementById("modal-ok").addEventListener("click", function () {
+          modal.classList.remove("show");
+          if (!pendingRollback) return;
+          nextNumbers = pendingRollback.values;
+          var after = pendingRollback.after;
+          pendingRollback = null;
+          updateNext();
+          saveState();
+          if (after) after();
+          else renderPreview();
+        });
+
+        /* ================= A4横PDF（端末内で生成。印刷ボタンに依存しない） =================
+           A4横 297×210mm の各ページを高解像度で描画し、JPEG画像としてPDFに埋め込む。
+           日本語もQRも端末内のフォント・生成で描くので、外部通信はしない。
+           番号は作成時に確定済みの lastItems を使うだけなので、
+           PDFを何回作り直しても・保存しても番号は進まない。 */
+        function invalidatePdf() {
+          if (pdfUrl) { URL.revokeObjectURL(pdfUrl); pdfUrl = null; }
+          pdfBlob = null;
+          pdfFailed = false;
+          pdfFileName = "";
+          pdfResult.hidden = true;
+          pdfImgs.innerHTML = "";
+          pdfMsg.textContent = "";
+          pdfBtn.textContent = "A4横PDFを作成";
+          stickyOpen.href = "#";
+          stickyOpen.removeAttribute("download");
+          if (lastItems.length) showSticky(stickySummary(), "PDF作成中…");
+          updatePdfControls();
+        }
+
+        var PDF_FONT = '"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Hiragino Sans",' +
+          '"Yu Gothic","Noto Sans JP",sans-serif';
+
+        /* ラベル1枚を canvas に描く。座標は画面ラベルの cqw（ラベル幅の1%）に合わせる */
+        function drawLabelPdf(ctx, item, x, y, w, h) {
+          var u = w / 100;
+          function X(v) { return x + v * u; }
+          function Y(v) { return y + v * u; }
+          var spec = realSpec(item);
+          ctx.save();
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(x, y, w, h);
+          ctx.strokeStyle = "#000000";
+          ctx.lineWidth = 0.45 * u;
+          ctx.strokeRect(x + ctx.lineWidth / 2, y + ctx.lineWidth / 2,
+            w - ctx.lineWidth, h - ctx.lineWidth);
+          ctx.fillStyle = "#000000";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+
+          /* 上部：○無証＋十字（真ん中寄り） */
+          var topY = 2;
+          ctx.lineWidth = 0.9 * u;
+          ctx.beginPath();
+          ctx.arc(X(9.5), Y(topY + 6.5), 6.5 * u - ctx.lineWidth / 2, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.font = "800 " + (4.8 * u) + "px " + PDF_FONT;
+          ctx.fillText("無", X(9.5), Y(topY + 6.5 - 2.59));
+          ctx.fillText("証", X(9.5), Y(topY + 6.5 + 2.59));
+          ctx.fillRect(X(22), Y(topY + 4.6), 73 * u, 4.4 * u);
+          ctx.fillRect(X(54), Y(topY), 5 * u, 13 * u);
+
+          /* 実物の区分表示ブロック（x=3〜97） */
+          var by = topY + 13 + 1;
+          ctx.lineWidth = 0.55 * u;
+          /* 黒帯 */
+          ctx.fillRect(X(3), Y(by), 94 * u, 8.4 * u);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "800 " + (5.6 * u) + "px " + PDF_FONT;
+          ctx.fillText(spec.head, X(50), Y(by + 4.2));
+          ctx.fillStyle = "#000000";
+          by += 8.4;
+          /* 区分名 */
+          var nameSize = spec.name.length >= 6 ? 11.8 :
+            spec.name.length === 4 ? 14 : 15.5;
+          var nameH = nameSize * 1.22 + 0.8;
+          ctx.font = "800 " + (nameSize * u) + "px " + PDF_FONT;
+          ctx.fillText(spec.name, X(50), Y(by + nameH / 2));
+          by += nameH;
+          /* 黒地に白文字の番号範囲（高さ30固定） */
+          ctx.fillRect(X(3), Y(by), 94 * u, 30 * u);
+          ctx.fillStyle = "#ffffff";
+          var lines = spec.ranges.map(function (r) {
+            return {
+              text: r,
+              size: r.length > 7 ? 8.8 : (spec.ranges.length === 1 ? 16.5 : 12.8)
+            };
+          });
+          var totalH = lines.reduce(function (a, l) { return a + l.size * 1.18; }, 0);
+          var ly = by + (30 - totalH) / 2;
+          lines.forEach(function (l) {
+            ctx.font = "800 " + (l.size * u) + "px " + PDF_FONT;
+            ctx.fillText(l.text, X(50), Y(ly + l.size * 1.18 / 2));
+            ly += l.size * 1.18;
+          });
+          ctx.fillStyle = "#000000";
+          /* ブロック外枠 */
+          ctx.strokeRect(X(3), Y(topY + 14), 94 * u, (by + 30 - (topY + 14)) * u);
+          by += 30;
+
+          /* 優先／非優先 */
+          ctx.font = "800 " + (8.5 * u) + "px " + PDF_FONT;
+          ctx.fillText(item.prio, X(50), Y(by + 0.8 + 5.1));
+          by += 0.8 + 10.2;
+
+          /* QR（余白4モジュール込みで40cqw）＋右寄せ番号 */
+          var qrY = by + 1;
+          var qr = makeQr(qrPayload(item.prio, item.number));
+          if (qr) {
+            var count = qr.getModuleCount();
+            var cell = 40 * u / (count + 8);
+            for (var r = 0; r < count; r++) {
+              for (var c = 0; c < count; c++) {
+                if (qr.isDark(r, c)) {
+                  ctx.fillRect(X(30) + (c + 4) * cell, Y(qrY) + (r + 4) * cell,
+                    cell + 0.5, cell + 0.5);
+                }
+              }
+            }
+          }
+          ctx.font = "600 " + (4.4 * u) + "px " + PDF_FONT;
+          ctx.textAlign = "right";
+          ctx.fillText(item.number, X(70), Y(qrY + 40 + 1 + 2.75));
+          ctx.textAlign = "center";
+
+          /* 下部：太線＋パレット／306-8799／古河局 */
+          var bottomH = 10 * u;
+          var bottomY = y + h - bottomH;
+          ctx.fillRect(x, bottomY - 1.2 * u, w, 1.2 * u);
+          ctx.font = "700 " + (5.2 * u) + "px " + PDF_FONT;
+          var palletW = ctx.measureText("パレット").width + 7 * u;
+          ctx.fillRect(x, bottomY, palletW, bottomH);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText("パレット", x + palletW / 2, bottomY + bottomH / 2);
+          ctx.fillStyle = "#000000";
+          ctx.font = "700 " + (5 * u) + "px " + PDF_FONT;
+          var kogaW = ctx.measureText("古河局").width + 3 * u;
+          ctx.textAlign = "right";
+          ctx.fillText("古河局", x + w - 3 * u, bottomY + bottomH / 2);
+          ctx.textAlign = "center";
+          ctx.font = "700 " + (6.4 * u) + "px " + PDF_FONT;
+          ctx.fillText("306-8799", x + palletW + (w - palletW - kogaW) / 2,
+            bottomY + bottomH / 2);
+          ctx.restore();
+        }
+
+        /* A4横1ページ分（左右2枚＋中央の切り取り線）を描く。10px = 1mm */
+        function drawPagePdf(canvas, left, right) {
+          var ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          var margin = 50;                 /* 5mm */
+          var contentW = 2970 - margin * 2;
+          var contentH = 2100 - margin * 2;
+          var gap = contentW * 0.035;
+          var labelW = (contentW - gap) / 2;
+          drawLabelPdf(ctx, left, margin, margin, labelW, contentH);
+          if (right) {
+            drawLabelPdf(ctx, right, margin + labelW + gap, margin, labelW, contentH);
+          }
+          ctx.save();
+          ctx.strokeStyle = "#999999";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([14, 10]);
+          ctx.beginPath();
+          ctx.moveTo(2970 / 2, 20);
+          ctx.lineTo(2970 / 2, 2100 - 20);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(2970 / 2 - 26, 24, 52, 44);
+          ctx.fillStyle = "#888888";
+          ctx.font = "40px " + PDF_FONT;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("✂", 2970 / 2, 48);
+          ctx.restore();
+        }
+
+        function base64ToBytes(b64) {
+          var bin = atob(b64);
+          var bytes = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          return bytes;
+        }
+
+        /* JPEGページ画像を埋め込んだPDFを組み立てる（MediaBoxはA4横 841.89×595.28pt） */
+        function buildPdf(pages) {
+          var enc = new TextEncoder();
+          var chunks = [];
+          var offsets = [];
+          var pos = 0;
+          function push(data) {
+            var bytes = typeof data === "string" ? enc.encode(data) : data;
+            chunks.push(bytes);
+            pos += bytes.length;
+          }
+          function obj(num, body) {
+            offsets[num] = pos;
+            push(num + " 0 obj\n");
+            if (typeof body === "function") body(); else push(body);
+            push("\nendobj\n");
+          }
+          var pageNums = pages.map(function (_, i) { return 3 + i * 3; });
+          push("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+          obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+          obj(2, "<< /Type /Pages /Kids [" +
+            pageNums.map(function (n) { return n + " 0 R"; }).join(" ") +
+            "] /Count " + pages.length + " >>");
+          pages.forEach(function (page, i) {
+            var pageNum = 3 + i * 3;
+            var contentNum = pageNum + 1;
+            var imageNum = pageNum + 2;
+            obj(pageNum, "<< /Type /Page /Parent 2 0 R " +
+              "/MediaBox [0 0 841.89 595.28] " +
+              "/Resources << /XObject << /Im" + i + " " + imageNum + " 0 R >> >> " +
+              "/Contents " + contentNum + " 0 R >>");
+            var content = "q 841.89 0 0 595.28 0 0 cm /Im" + i + " Do Q";
+            obj(contentNum, function () {
+              push("<< /Length " + content.length + " >>\nstream\n" + content + "\nendstream");
+            });
+            obj(imageNum, function () {
+              push("<< /Type /XObject /Subtype /Image /Width " + page.width +
+                " /Height " + page.height +
+                " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode" +
+                " /Length " + page.jpeg.length + " >>\nstream\n");
+              push(page.jpeg);
+              push("\nendstream");
+            });
+          });
+          var xrefPos = pos;
+          var total = 3 + pages.length * 3;
+          var xref = "xref\n0 " + total + "\n0000000000 65535 f \n";
+          for (var n = 1; n < total; n++) {
+            var off = String(offsets[n]);
+            while (off.length < 10) off = "0" + off;
+            xref += off + " 00000 n \n";
+          }
+          push(xref + "trailer\n<< /Size " + total + " /Root 1 0 R >>\n" +
+            "startxref\n" + xrefPos + "\n%%EOF\n");
+          return new Blob(chunks, { type: "application/pdf" });
+        }
+
+        function failPdf() {
+          pdfFailed = true;
+          pdfBusy = false;
+          pdfMsg.textContent = "PDFを作れませんでした。もう一度お試しください。番号は進んでいません。";
+          showSticky("PDFを作れませんでした（" + stickySummary() + "）", "PDFをもう一度作成");
+          setCreationBusy(false);
+        }
+
+        function generatePdf(scrollToPreview) {
+          if (pdfBusy) return;
+          if (!hasLabels || !lastItems.length) {
+            setCreationBusy(false);
+            showWarning("まだラベルを作成していません。" +
+              "先に「一枚作成」「2枚作成」「一括作成」などで作成してください。");
+            return;
+          }
+          clearWarning();
+          pdfBusy = true;
+          pdfFailed = false;
+          setCreationBusy(true);
+          showSticky(stickySummary(), "PDF作成中…");
+          var items = lastItems.slice();
+          var pageCount = Math.ceil(items.length / 2);
+          var canvas = document.createElement("canvas");
+          canvas.width = 2970;
+          canvas.height = 2100;
+          var pages = [];
+          var p = 0;
+          function step() {
+            if (p >= pageCount) {
+              try {
+                pdfBlob = buildPdf(pages);
+              } catch (e) {
+                failPdf();
+                return;
+              }
+              if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+              pdfUrl = URL.createObjectURL(pdfBlob);
+              var first = items[0].number;
+              pdfFileName = "menko_A4_" + first +
+                (items.length > 1 ? "_" + items.length + "mai" : "") + ".pdf";
+              pdfOpen.href = pdfUrl;
+              pdfOpen.setAttribute("download", pdfFileName);
+              stickyOpen.href = pdfUrl;
+              stickyOpen.setAttribute("download", pdfFileName);
+              pdfImgs.innerHTML = "";
+              pages.forEach(function (pg, idx) {
+                var img = document.createElement("img");
+                img.src = pg.dataUrl;
+                img.alt = "A4横ラベル画像 " + (idx + 1) + "ページ目（長押しで保存）";
+                pdfImgs.appendChild(img);
+              });
+              pdfResult.hidden = false;
+              pdfBtn.textContent = "A4横PDFを作り直す（番号は進みません）";
+              pdfMsg.textContent = "A4横PDFができました（" + pageCount + "ページ／" +
+                items.length + "枚／" + summarizeNumbers(items) +
+                "）。「PDFを保存・共有」または「PDFを開く／ダウンロード」から保存してください。";
+              showSticky(stickySummary(), "PDFを保存・共有");
+              pdfBusy = false;
+              setCreationBusy(false);
+              /* 作成直後はA4用紙プレビューを見せ、保存は画面下の固定ボタンからできることを伝える。
+                 PDFボタンから作り直したときは保存ボタン側へ移動する。 */
+              if (scrollToPreview) {
+                statusEl.textContent += " PDFは画面下の固定ボタンから保存できます。";
+                previewPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+              } else {
+                pdfResult.scrollIntoView({ behavior: "smooth", block: "center" });
+              }
+              return;
+            }
+            pdfMsg.textContent = "PDFを作成中…（" + (p + 1) + "／" + pageCount + "ページ）";
+            stickyInfo.textContent = stickySummary() + "・PDF作成中（" +
+              (p + 1) + "／" + pageCount + "ページ）";
+            try {
+              drawPagePdf(canvas, items[p * 2], items[p * 2 + 1] || null);
+              var dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+              pages.push({
+                width: canvas.width, height: canvas.height, dataUrl: dataUrl,
+                jpeg: base64ToBytes(dataUrl.slice(dataUrl.indexOf(",") + 1))
+              });
+            } catch (e) {
+              failPdf();
+              return;
+            }
+            p++;
+            setTimeout(step, 0);
+          }
+          step();
+        }
+
+        pdfBtn.addEventListener("click", function () { generatePdf(false); });
+
+        function sharePdf() {
+          if (pdfBusy || creationBusy) return;
+          if (!pdfBlob) { generatePdf(false); return; }
+          var file = null;
+          try {
+            file = new File([pdfBlob], pdfFileName, { type: "application/pdf" });
+          } catch (e) { file = null; }
+          if (file && navigator.canShare && navigator.canShare({ files: [file] }) &&
+              navigator.share) {
+            navigator.share({ files: [file], title: pdfFileName }).then(function () {
+              pdfMsg.textContent = "共有しました。同じPDFを何回保存しても番号は進みません。";
+            }, function (err) {
+              if (err && err.name === "AbortError") return;
+              pdfMsg.textContent = "共有を開けませんでした。下の画像を長押しして保存してください。";
+              pdfImgs.scrollIntoView({ behavior: "smooth", block: "start" });
+            });
+          } else {
+            pdfMsg.textContent = "この画面では共有が使えません。下の画像を長押しして保存してください。";
+            pdfImgs.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }
+        shareBtn.addEventListener("click", sharePdf);
+        stickyShare.addEventListener("click", function () {
+          if (pdfFailed && !pdfBlob) generatePdf(false);
+          else sharePdf();
+        });
+        stickyOpen.addEventListener("click", function (e) {
+          if (stickyOpen.getAttribute("aria-disabled") === "true") e.preventDefault();
+        });
+
+        [pairLeft, pairRight].forEach(function (sel) {
+          sel.addEventListener("change", function () {
+            syncPairUI();
+            clearWarning();
+            previewMode = true;
+            previewKind = "pair";
+            renderPreview();
+          });
+        });
+        document.getElementById("btn-basic2").addEventListener("click", function () {
+          var specs = pairSpecs();
+          doGenerate(specs,
+            "2枚作成（左 " + specs[0].display + "・" + specs[0].prio +
+            "＋右 " + specs[1].display + "・" + specs[1].prio + "）",
+            { autoPdf: true });
+        });
+        document.getElementById("btn-six").addEventListener("click", function () {
+          doGenerate(SIX.slice(), "一括作成（いつもの6枚）", { autoPdf: true });
+        });
+        document.getElementById("btn-one").addEventListener("click", function () {
+          var s = selected();
+          doGenerate([s], s.display + "・" + s.prio, { autoPdf: true });
+        });
+        document.getElementById("btn-many").addEventListener("click", function () {
+          var s = selected();
+          var n = clampedCount();
+          var items = [];
+          for (var i = 0; i < n; i++) items.push(s);
+          doGenerate(items, s.display + "・" + s.prio + " " + n + "枚", { autoPdf: true });
+        });
+        document.getElementById("minus").addEventListener("click", function () {
+          countInput.value = Math.max(1, (parseInt(countInput.value, 10) || 1) - 1);
+        });
+        document.getElementById("plus").addEventListener("click", function () {
+          countInput.value = Math.min(50, (parseInt(countInput.value, 10) || 0) + 1);
+        });
+        countInput.addEventListener("change", clampedCount);
+
+        document.getElementById("btn-copy").addEventListener("click", function () {
+          if (!history.length) {
+            copyMsg.textContent = "履歴がまだありません。";
+            return;
+          }
+          var lines = ["日時\t番号\t区分\t優先区分"];
+          history.forEach(function (h) {
+            lines.push([h.when, h.number, h.kubun, h.prio].join("\t"));
+          });
+          var text = lines.join("\n");
+          function done() { copyMsg.textContent = "履歴 " + history.length + "件をコピーしました。"; }
+          function fallback() {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+              document.execCommand("copy");
+              done();
+            } catch (e) {
+              copyMsg.textContent = "コピーできませんでした。表を長押し／ドラッグして選択してください。";
+            }
+            document.body.removeChild(ta);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, fallback);
+          } else {
+            fallback();
+          }
+        });
+
+        btnZoom.addEventListener("click", function () {
+          var zoomed = previewPanel.classList.toggle("zoom");
+          this.textContent = zoomed ? "A4表示に戻す" : "大きく表示";
+        });
+
+        loadState();
+        syncKubunUI();
+        syncPairUI();
+        updateNext();
+        renderHistory();
+        renderPreview();
+        updatePdfControls();
+        if (history.length) {
+          statusEl.textContent += "（前回の続きを復元：履歴" + history.length + "件）";
+        }
+      })();
+    </script>
+  </body>
+</html>
