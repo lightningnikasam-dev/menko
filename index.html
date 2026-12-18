@@ -539,16 +539,41 @@
       @media print {
         @page { size: A4 landscape; margin: 5mm; }
         html, body { background: #fff; }
-        body { padding: 0; }
+        body { margin: 0; padding: 0; }
         main, .sticky-pdf, .modal { display: none !important; }
-        #print-area { display: block; }
-        #print-area .sheet-wrap { page-break-after: always; break-after: page; }
+        #print-area { display: block; margin: 0; padding: 0; }
+        /* 印刷可能領域（A4横 297×210mm − 余白5mm×2 ＝ 287×200mm）に
+           ぴったり合わせると、ブラウザやプリンタの余白・丸め・倍率で
+           わずかにはみ出して2ページに分かれることがある。そのため
+           1シートを 280×193mm と安全側に少し小さくし、はみ出しは
+           overflow:hidden で切り取って次ページへ流さない。
+           上下は padding-top でほぼ中央に寄せる（シート全体は196mm）。 */
+        #print-area .sheet-wrap {
+          /* 印刷ダイアログで余白を広げられても横にはみ出さないよう、
+             幅は印刷可能領域まで縮む（通常は280mm） */
+          width: min(280mm, 100%); max-height: 196mm;
+          margin: 0 auto; padding: 3mm 0 0;
+          overflow: hidden;
+          page-break-inside: avoid; break-inside: avoid;
+          page-break-after: always; break-after: page;
+        }
         #print-area .sheet-wrap:last-child { page-break-after: auto; break-after: auto; }
         #print-area .page {
-          width: 287mm; height: 198mm; aspect-ratio: auto;
+          width: 100%; height: auto; aspect-ratio: 280 / 193;
           margin: 0; padding: 0;
+          overflow: hidden;
+          page-break-inside: avoid; break-inside: avoid;
+        }
+        /* 一枚作成（横向き）：ラベルの長辺がページ幅ちょうど（100cqw）
+           だと丸めではみ出すため、印刷時だけ少し小さくする。
+           98.5cqw＝275.8mm（左右に約2mmずつ）、短辺67.5cqw＝189mm
+           （上下に約2mmずつ）で中央に収まる。PDF生成は別描画なので不変。 */
+        #print-area .page.single-rotated .label {
+          width: 67.5cqw; height: 98.5cqw;
         }
         #print-area .blank { border: none; color: transparent; }
+        /* 切り取り線がページ上下へはみ出さないようにする */
+        #print-area .cutline { top: 0; bottom: 0; }
         #print-area .cutline::before { top: 1mm; }
         * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       }
