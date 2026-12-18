@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
     <link rel="icon" href="data:," />
-    <title>差立メンコ</title>
+    <title>メンコ</title>
     <style>
       * { box-sizing: border-box; }
       html { -webkit-text-size-adjust: 100%; }
@@ -565,7 +565,7 @@
           <button type="button" class="kubun-btn" data-kubun="新東京14・15" data-display="新東京 14・15" aria-pressed="false">新東京 14・15<small>非優先36</small></button>
           <button type="button" class="kubun-btn" data-kubun="東京北部16〜18" data-display="東京北部 16〜18" aria-pressed="false">東京北部 16〜18<small>非優先36</small></button>
           <button type="button" class="kubun-btn" data-kubun="航空搭載地域" data-display="航空搭載地域" aria-pressed="false">航空搭載地域<small>非優先36・83〜90</small></button>
-          <button type="button" class="kubun-btn" data-kubun="30 土浦" data-display="30 土浦" aria-pressed="false">30 土浦<small>非優先36</small></button>
+          <button type="button" class="kubun-btn" data-kubun="30 土浦" data-display="30 土浦" aria-pressed="false">30 土浦<small>非優先32</small></button>
         </div>
         <div class="kubun-note-row">
           <span class="prio-badge yusen" id="prio-badge">優先（コード35）</span>
@@ -663,7 +663,7 @@
           <li>会社のルールで外部サイトの利用が認められる場合のみ使用してください。</li>
           <li>入力した番号や作成したラベルのデータは<b>このブラウザの中だけで処理</b>し、外部へ送信しません。QRも端末内で生成します。次の番号は<b>このブラウザに自動保存</b>されます。</li>
           <li>QRは実物と同じ形です。日本語は<b>Shift_JIS</b>で入り、番号は<b>優先が2605＋7桁、非優先が2610＋7桁</b>の別系列で連番になります。サンプル（優先26050009999／非優先26100019999）は読み取り端末で受け付けられたため、開始番号はその次の番号に設定してあります。</li>
-          <li>QRの違いは<b>優先（コード35）か非優先（コード36）か</b>と、<b>30 土浦だけ、つくば作業所側の項目が土浦局（3008799・土浦／土浦局）</b>になる点です。古河の306879900101は土浦でもそのままです。優先地域のみ優先、それ以外は全て非優先です。ラベル下部は送り元の<b>古河固定</b>で、土浦でも「パレット 306-8799 古河局」のままです。区分表示は実物どおり、黒帯・区分名・黒地の番号範囲で印字されます。</li>
+          <li>QRの違いは<b>優先（コード35）か非優先（コード36）か</b>と、<b>30 土浦だけ実物どおりコード32で、つくば作業所側の項目が土浦（3008799・土浦／土浦）</b>になる点です（番号は非優先の2610系を使います）。古河の306879900101は土浦でもそのままです。優先地域のみ優先、それ以外は全て非優先です。ラベル下部は送り元の<b>古河固定</b>で、土浦でも「パレット 306-8799 古河局」のままです。区分表示は実物どおり、黒帯・区分名・黒地の番号範囲で印字されます。</li>
           <li>同じブラウザで開き直せば続きの番号から再開できます。ただし<b>別の端末・別のブラウザ・プライベートモードでは引き継がれず</b>、ブラウザのサイトデータを消すと初期番号に戻ります。Excel版とは台帳が別なので、両方で作ると番号が重なる恐れがあります。別の端末で使うときは、開始番号に続きの番号を設定してください。</li>
         </ul>
       </details>
@@ -725,7 +725,7 @@
       (function () {
         "use strict";
         /* 実物QRの日本語はShift_JISバイト列。QR文字列に現れる日本語は
-           「つく作業」「つくば作業所」と、30 土浦の「土浦」「土浦局」だけなので、
+           「つく作業」「つくば作業所」と、30 土浦の「土浦」だけなので、
            その文字のShift_JISコードを直接バイト列として渡す（UTF-8にはしない）。 */
         var SJIS_BYTES = {
           "つ": [0x82, 0xC2],
@@ -845,17 +845,17 @@
         }
 
         /* 実物のQR文字列。優先=35 / 非優先=36。
-           30 土浦だけ、つくば作業所側の項目が土浦局に置き換わる
-           （305081600101→300879900101、3050816→3008799、
-           つく作業→土浦、つくば作業所→土浦局）。
+           30 土浦だけ実物写真のQRどおりコード32で、つくば作業所側の項目が
+           土浦に置き換わる（305081600101→300879900101、3050816→3008799、
+           つく作業→土浦、つくば作業所→土浦）。番号は非優先の2610系を使う。
            古河の306879900101と、ラベル下部の印字（パレット 306-8799 古河局）は
            全区分で固定。他区分のQRは従来どおり。 */
         function qrPayload(prio, numStr, kubun) {
-          var code = prio === "優先" ? "35" : "36";
           if (kubun === "30 土浦") {
-            return "FAA:01,04," + code + ",300879900101,3008799,,土浦,土浦局," +
+            return "FAA:01,04,32,300879900101,3008799,,土浦,土浦," +
               "306879900101,,,30,,," + numStr + ";";
           }
+          var code = prio === "優先" ? "35" : "36";
           return "FAA:01,04," + code + ",305081600101,3050816,,つく作業,つくば作業所," +
             "306879900101,,,30,,," + numStr + ";";
         }
@@ -1134,8 +1134,9 @@
         }
 
         /* 優先地域は優先のみ、それ以外の区分は非優先のみ（固定表示）。
-           QRの違いは優先35／非優先36と、30 土浦だけつくば作業所側が
-           土浦局（3008799・土浦／土浦局）になる点（古河306879900101は固定）。 */
+           QRの違いは優先35／非優先36と、30 土浦だけ実物どおりコード32で
+           つくば作業所側が土浦（3008799・土浦／土浦）になる点
+           （番号は非優先の2610系、古河306879900101は固定）。 */
         var current = { kubun: "優先地域", display: "優先地域" };
         function forcedPrio(kubun) {
           return kubun === "優先地域" ? "優先" : "非優先";
@@ -1168,7 +1169,8 @@
             btn.setAttribute("aria-pressed",
               btn.getAttribute("data-kubun") === s.kubun ? "true" : "false");
           });
-          prioBadge.textContent = s.prio + "（コード" + (s.prio === "優先" ? "35" : "36") +
+          prioBadge.textContent = s.prio + "（コード" +
+            (s.kubun === "30 土浦" ? "32" : (s.prio === "優先" ? "35" : "36")) +
             "・番号" + NUM_PREFIX[s.prio] + "〜）";
           prioBadge.className = "prio-badge " + (s.prio === "優先" ? "yusen" : "hiyusen");
           kubunNote.textContent = s.kubun + "は" + s.prio + "固定です";
